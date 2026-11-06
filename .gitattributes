@@ -1,0 +1,4 @@
+# Append-only ledgers: two people appending at once is not a conflict — keep both sides.
+# (Every line is self-contained and timestamped; readers fold to the last EVENT per key — by ts, not by line.)
+delivery-system/memory/*.jsonl          merge=union
+delivery-system/memory/history.md       merge=union

@@ -1,0 +1,9 @@
+{
+  "source": "delivery-system",
+  "mode": "sidecar",
+  "role": "ground-truth-home",
+  "external": true,
+  "installed": "2026-11-06",
+  "source_commit": "239201ec",
+  "source_tag": "v0.105.0"
+}

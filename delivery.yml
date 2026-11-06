@@ -1,0 +1,24 @@
+project: reservas-salas
+issue_tracker:
+  adapter: github-issues
+  repo: tesisIAORT-Rootshift/rootshift-app-prueba
+vcs:
+  adapter: github
+  repo: tesisIAORT-Rootshift/rootshift-app-prueba
+  default_branch: main
+environments:
+  local: { url: http://localhost:3000, data: seed }
+repos:
+  - name: rootshift-app-prueba
+    path: ../rootshift-app-prueba
+    surfaces: [reservas-salas]
+    vcs: { adapter: github, repo: tesisIAORT-Rootshift/rootshift-app-prueba, default_branch: main }
+  - name: rootshift-project-prueba
+    path: ../rootshift-project-prueba
+    vcs: { adapter: github, repo: tesisIAORT-Rootshift/rootshift-project-prueba, default_branch: main }
+explorer:
+  access: basic
+team:
+  ort-bot: { name: "ORT Bot", email: ort-bot@rootstrap.com, tracker: anthonyfig }
+specs:
+  ground_truth: ./ground-truth
