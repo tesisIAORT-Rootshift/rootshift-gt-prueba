@@ -4,17 +4,17 @@ title: "SALAS-2 · Filtrar salas activas"
 part: "03-capability-specs"
 type: user-story
 owner: "Joaquín Guerra"
-status: draft
+status: approved
 delivery_status: backlog
 confidence: high
 sources:
   - "prd: /sources/PRD_reservas_salas.md (noviembre 2026) — §4 CAP-2"
-updated: 2026-11-24
-last_validated: "pending"
-validated_by: "pending"
+updated: 2026-11-25
+last_validated: "2026-11-25"
+validated_by: "Joaquín Guerra"
 applies_to: ["reservas-salas"]
 capability: 03-capability-catalogo-salas
-depends_on: ["03-us-admin-gestionar-salas"]
+depends_on: []
 related: []
 tags: []
 ---
@@ -34,7 +34,7 @@ tags: []
 
 ## Preconditions
 
-- Hay salas activas y al menos una desactivada en datos de prueba.[^1]
+- Los datos iniciales incluyen al menos una sala desactivada (además de salas activas), así la story no depende de la gestión de salas.[^1]
 
 ## Acceptance criteria — scenarios (Given / When / Then)
 
@@ -100,7 +100,7 @@ El listado de estudiante nunca incluye salas desactivadas. Los filtros de capaci
 
 ## Notes / human gates
 
-Filtros se combinan con AND (ADR 0002). Equipamiento: solo `pizarra` o `pantalla` ("ninguno" no es filtro). Pendiente de nueva revisión de Joaquín Guerra antes de aprobar.
+Filtros se combinan con AND (ADR 0002). Equipamiento: solo `pizarra` o `pantalla` ("ninguno" no es filtro). Aprobada por Joaquín Guerra el 2026-11-25; sin dependencia de 03-us-admin-gestionar-salas (la sala desactivada viene en los datos iniciales).
 
 ## Sources & traceability
 
