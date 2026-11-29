@@ -5,7 +5,9 @@ part: "03-capability-specs"
 type: user-story
 owner: "Joaquín Guerra"
 status: approved
-delivery_status: in-progress
+delivery_status: merged
+delivery:
+  - "PR https://github.com/tesisIAORT-Rootshift/rootshift-app-prueba/pull/1 — in-progress → merged (2026-11-29T16:51Z)"
 confidence: high
 sources:
   - "prd: /sources/PRD_reservas_salas.md (noviembre 2026) — §4 CAP-1"
