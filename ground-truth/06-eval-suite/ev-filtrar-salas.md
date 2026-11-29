@@ -4,15 +4,17 @@ title: "Filtrar salas activas — evals ejecutables (vitest)"
 part: 06-eval-suite
 type: eval
 owner: "Joaquín Guerra"
-status: in-review
+status: approved
 confidence: high
 sources:
   - "spec: 03-us-filtrar-salas — sus 5 escenarios de aceptación, su invariante y su contrato fijo con datos iniciales (Reference shapes; ADR 0002, decisión 0007)"
   - "slack: Joaquín Guerra DM 2026-11-29 — pidió las evals de filtrar salas ejecutables con vitest, para revisar y aprobar antes del piloto"
   - "slack: Joaquín Guerra DM 2026-11-29 23:03 CET — 5 cambios (contrato, datos iniciales, mensajes exactos, evals intocables, reporte JSON) y aprobación condicionada a ellos"
 updated: 2026-11-29
-last_validated: "pending"
-validated_by: "pending"
+last_validated: "2026-11-29"
+validated_by: "Joaquín Guerra"
+approved_on: "2026-11-29T23:03+01:00"
+approval: "conditional — Joaquín Guerra, Slack DM 2026-11-29 23:03 CET: approved once the 5 requested changes are applied (contract, fixed seed, exact messages, untouchable evals, JSON report per run); applied and verified 2026-11-29 (decision 0007)"
 applies_to: ["reservas-salas"]
 capability: 03-capability-catalogo-salas
 related: ["03-us-filtrar-salas", "03-capability-catalogo-salas", "0002-filtros-and", "0007-evals-piloto-contrato-y-ejecucion"]
@@ -62,3 +64,10 @@ Ver [vitest/README.md](vitest/README.md). Reporte de cada corrida:
 `delivery-system/eval-reports/index.jsonl`.
 
 Base de las repeticiones: rama `pilot-base` de rootshift-app-prueba. Ahí las 7 pruebas fallan; en la implementación actual pasan las 7.
+
+## Approval
+
+**Approved** por Joaquín Guerra — Slack DM 2026-11-29 23:03 CET, condicionado a cinco cambios: (1) contrato fijo en
+Reference shapes, (2) datos iniciales fijos, (3) mensajes exactos con igualdad estricta, (4) evals intocables y
+(5) reporte JSON de vitest por corrida. Los cinco están aplicados y verificados (decisión 0007); con eso queda `approved`.
+Si Joaquín quiere revisarla de nuevo, vuelve a `in-review`.
