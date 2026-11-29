@@ -11,12 +11,13 @@ delivery:
 confidence: high
 sources:
   - "prd: /sources/PRD_reservas_salas.md (noviembre 2026) — §4 CAP-1"
-updated: 2026-11-24
-last_validated: "2026-11-24"
+  - "slack: Joaquín Guerra DM 2026-11-29 — mantener contraseña ≤ 128 y local-part ASCII (reglas agregadas por el builder en PR #1)"
+updated: 2026-11-29
+last_validated: "2026-11-29"
 validated_by: "Joaquín Guerra"
 applies_to: ["reservas-salas"]
 capability: 03-capability-cuenta-acceso
-related: []
+related: ["07-decision-0006-registro-limites-contrasena-y-mail"]
 tags: []
 ---
 
@@ -75,13 +76,23 @@ tags: []
 - **When** intenta registrarse
 - **Then** se rechaza porque la contraseña debe tener al menos 8 caracteres
 
+**Scenario: Contraseña demasiado larga**
+- **Given** un mail válido y una contraseña de 129 caracteres
+- **When** intenta registrarse
+- **Then** se rechaza porque la contraseña no puede superar los 128 caracteres (una de exactamente 128 se acepta)[^2]
+
+**Scenario: Caracteres no ASCII antes del @**
+- **Given** un mail `josé@facultad.example` (con tilde antes del @)
+- **When** intenta registrarse
+- **Then** se rechaza: antes del @ solo se aceptan letras sin tilde (A–Z, a–z), números y `. _ % + -`, de 1 a 64 caracteres[^2]
+
 ## Scenario coverage (exhaustive or explicit N/A)
 
 - [x] Happy path(s) — Registro exitoso
-- [x] Failure & error paths — dominio, subdominio, dominio extendido, duplicado (incl. mayúsculas), contraseña corta
-- [x] Edge & boundary values — contraseña de 8 vs 7; dominio exacto (`sub.facultad.example` y `facultad.example.com` se rechazan); mayúsculas en el mail
+- [x] Failure & error paths — dominio, subdominio, dominio extendido, duplicado (incl. mayúsculas), contraseña corta, contraseña larga, caracteres no ASCII antes del @
+- [x] Edge & boundary values — contraseña de 8 vs 7 y de 128 vs 129; dominio exacto (`sub.facultad.example` y `facultad.example.com` se rechazan); mayúsculas en el mail
 - [x] Permissions & access — no crea admin; solo Estudiante
-- [x] Data rules & validation — mail único sin distinguir mayúsculas, dominio exacto, largo de contraseña
+- [x] Data rules & validation — mail único sin distinguir mayúsculas, dominio exacto, parte local ASCII (`[A-Za-z0-9._%+-]`, 1–64), largo de contraseña 8–128
 - [ ] Empty/zero states — N/A — el formulario vacío es validación de campos requeridos, no un estado de producto distinto
 
 ## Implementation spec — the builder's guide
@@ -90,7 +101,7 @@ tags: []
 - `N/A — greenfield: no existing code governs this story`
 
 ### Invariant (binding)
-Solo se crean cuentas Estudiante con mail único (comparado sin distinguir mayúsculas) del dominio exacto `@facultad.example` (sin subdominios ni sufijos) y contraseña ≥ 8 caracteres. Un intento que viole cualquiera de esas reglas falla cerrado con mensaje claro.
+Solo se crean cuentas Estudiante con mail único (comparado sin distinguir mayúsculas) del dominio exacto `@facultad.example` (sin subdominios ni sufijos), con parte local (antes del @) solo ASCII `[A-Za-z0-9._%+-]` de 1 a 64 caracteres, y contraseña de 8 a 128 caracteres. Un intento que viole cualquiera de esas reglas falla cerrado con mensaje claro.
 
 ### Reference shapes
 - `N/A — greenfield: sin contrato de API fijado en el PRD`
@@ -111,11 +122,14 @@ Solo se crean cuentas Estudiante con mail único (comparado sin distinguir mayú
 | Mail ya registrado | integración | Rechazo por mail duplicado |
 | Mail duplicado con otras mayúsculas | integración | `Ana@Facultad.Example` rechazado como duplicado |
 | Contraseña corta | integración | Rechazo por largo mínimo |
+| Contraseña demasiado larga | integración | 129 caracteres rechazado con mensaje de máximo; 128 aceptado |
+| Caracteres no ASCII antes del @ | integración | `josé@facultad.example` rechazado |
 
 ## Notes / human gates
 
-Ninguna. Recuperación de contraseña fuera de alcance (PRD §5). El login es otra story (03-us-login-logout); este ciclo no depende de ella (decisión de Joaquín Guerra, 2026-11-24).
+Ninguna. Recuperación de contraseña fuera de alcance (PRD §5). El login es otra story (03-us-login-logout); este ciclo no depende de ella (decisión de Joaquín Guerra, 2026-11-24). Las reglas de máximo 128 caracteres y parte local ASCII las agregó el builder en PR #1 y Joaquín Guerra las aceptó el 2026-11-29 (ver 0006).
 
 ## Sources & traceability
 
 [^1]: prd: /sources/PRD_reservas_salas.md §4 CAP-1
+[^2]: decision: 07-decision-log/0006-registro-limites-contrasena-y-mail.md — Joaquín Guerra, Slack DM 2026-11-29; implementado en rootshift-app-prueba PR #1 (`src/validation.js`: `MAX_PASSWORD = 128`, `LOCAL_PART = /^[A-Za-z0-9._%+-]{1,64}$/`)
