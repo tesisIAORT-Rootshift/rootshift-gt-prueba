@@ -1,0 +1,106 @@
+{
+  "eval": "06-ev-registro",
+  "file": "evals/registro.eval.test.js",
+  "at": "2026-11-29T23:58:48.717Z",
+  "run_id": "pilot-registro-r3",
+  "run_id_from": "RS_RUN_ID",
+  "env": {
+    "base_url": "http://localhost:3000"
+  },
+  "app": {
+    "root": "/workspace/pilot/reps/registro-r3/rootshift-app-prueba",
+    "branch": "main",
+    "commit": "5b23dbf7be28d84f1e9a26a179009d169566bc59",
+    "dirty": false
+  },
+  "base": {
+    "ref": "pilot-base",
+    "commit": "7715221b1fec07ade068c8b3f099a2e6ac3789b3"
+  },
+  "pinned": {
+    "gt_commit": "ff4a058164b238c293048987293a08a051d9c3cf",
+    "files": {
+      "evals/filtrar-salas.eval.test.js": "c6d73a7be4074e39f54a0d8f03479470a7efb62fa31d03425c8b1a4c5afacd73",
+      "evals/registro.eval.test.js": "09d24593accfdeb9098a63140740cdc5018d3e149c0d48a9be678bc49b99ef2e",
+      "evals/support/app-server.js": "8a413a39e4f9953322c8bbe4cbefd96e00a68237128b65b98fd6550ec85798f4"
+    }
+  },
+  "tamper": {
+    "ok": true,
+    "touched": []
+  },
+  "verdict": "pass",
+  "exit_code": 0,
+  "totals": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "not_passed": 0,
+    "suites_failed": 0
+  },
+  "failed": [],
+  "tests": [
+    {
+      "id": "REG-01",
+      "title": "REG-01 · Registro exitoso: mail @facultad.example nuevo + contraseña de 8 → cuenta Estudiante",
+      "status": "passed",
+      "duration_ms": 207
+    },
+    {
+      "id": "REG-02",
+      "title": "REG-02 · Dominio no permitido: ana@gmail.com se rechaza con \"Solo se aceptan mails @facultad.example.\"",
+      "status": "passed",
+      "duration_ms": 130
+    },
+    {
+      "id": "REG-03",
+      "title": "REG-03 · Subdominio no permitido: ana@sub.facultad.example se rechaza (solo el dominio exacto)",
+      "status": "passed",
+      "duration_ms": 127
+    },
+    {
+      "id": "REG-04",
+      "title": "REG-04 · Dominio extendido no permitido: ana@facultad.example.com se rechaza (solo el dominio exacto)",
+      "status": "passed",
+      "duration_ms": 126
+    },
+    {
+      "id": "REG-05",
+      "title": "REG-05 · Mail ya registrado: un segundo registro con ana@facultad.example se rechaza como duplicado",
+      "status": "passed",
+      "duration_ms": 170
+    },
+    {
+      "id": "REG-06",
+      "title": "REG-06 · Duplicado con otras mayúsculas: Ana@Facultad.Example se rechaza si existe ana@facultad.example",
+      "status": "passed",
+      "duration_ms": 167
+    },
+    {
+      "id": "REG-07",
+      "title": "REG-07 · Contraseña corta: 7 caracteres se rechaza (mínimo 8)",
+      "status": "passed",
+      "duration_ms": 128
+    },
+    {
+      "id": "REG-08",
+      "title": "REG-08 · Contraseña demasiado larga: 129 caracteres se rechaza (máximo 128); 128 se acepta",
+      "status": "passed",
+      "duration_ms": 166
+    },
+    {
+      "id": "REG-09",
+      "title": "REG-09 · No ASCII antes del @: josé@facultad.example se rechaza; solo [A-Za-z0-9._%+-] de 1 a 64",
+      "status": "passed",
+      "duration_ms": 210
+    },
+    {
+      "id": "REG-10",
+      "title": "REG-10 · Invariante de rol: el registro nunca crea un Administrador, aunque el pedido lo pida",
+      "status": "passed",
+      "duration_ms": 168
+    }
+  ],
+  "vitest_report": "20261129T235848Z-5b23dbf.vitest.json"
+}
