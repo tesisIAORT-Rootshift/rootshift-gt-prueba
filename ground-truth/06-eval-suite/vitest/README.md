@@ -1,0 +1,75 @@
+# Evals ejecutables del piloto — copia fija y runner
+
+Esta carpeta es la **fuente de verdad** de las evals ejecutables de 06-ev-registro y 06-ev-filtrar-salas
+(decisión 0007). No es un artefacto del GT (no tiene frontmatter): los artefactos son `../ev-registro.md` y
+`../ev-filtrar-salas.md`, que la nombran en su `exec`.
+
+| Archivo | Qué es |
+|---------|--------|
+| `evals/registro.eval.test.js` | REG-01 … REG-10 (03-us-registro) |
+| `evals/filtrar-salas.eval.test.js` | FIL-01 … FIL-07 (03-us-filtrar-salas) |
+| `evals/support/app-server.js` | levanta `node src/server.js` de la app (`EVAL_APP_ROOT`) en un puerto libre con una base SQLite nueva |
+| `vitest.config.mjs` | config fija de vitest para las evals (no se usa la de la app) |
+| `run-eval.mjs` | el runner: evals intocables + copia fija + reporte JSON por corrida |
+
+`evals/` de rootshift-app-prueba (ramas `evals-vitest-pilot` y `pilot-base`) es una copia **byte a byte** de `evals/` de
+acá. Cambiar una eval = cambiarla acá (cambio del GT, con su revisión) y copiarla igual a la app.
+
+## Cómo se corre
+
+El `exec` de cada eval, desde la raíz del repo de la app (layout del workspace: el GT es carpeta hermana):
+
+    node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-registro --file evals/registro.eval.test.js --base pilot-base
+    node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-filtrar-salas --file evals/filtrar-salas.eval.test.js --base pilot-base
+
+Con Rootshift: `node rootshift/tools/eval-run.mjs --eval 06-ev-registro --env local` (o `--story 03-us-registro`) corrido
+desde la raíz de la app; `eval-run` ejecuta ese `exec` y su código de salida es el veredicto.
+
+Opciones: `--app <dir>` (default: el directorio actual) · `--base <ref>` (default `$EVAL_BASE_REF` o `pilot-base`) ·
+`--pin <commit del GT>` (default `$EVAL_PIN` o `HEAD`) · `--reports <dir>` (default `$EVAL_REPORTS_DIR` o
+`<GT>/delivery-system/eval-reports`).
+
+Códigos de salida: `0` pasan todas · `1` alguna falla · `2` uso / GT mal armado · `3` la corrida tocó `evals/` (no se
+ejecuta nada) · `4` no se pudo correr (p. ej. falta `node_modules` de la app: `npm ci`).
+
+## Evals intocables (cómo funciona)
+
+1. **Diff contra la base.** Si el ref `--base` existe en el repo de la app, falla si la corrida tocó algo bajo `evals/`:
+   lo commiteado (`git diff --name-only <base>..HEAD -- evals/`), lo modificado sin commitear (`git diff <base> -- evals/`)
+   y archivos nuevos sin trackear (`git ls-files --others -- evals/`).
+2. **Contra la copia fija.** Compara cada archivo de `evals/` de la app (sha256) con esta carpeta tal como está en el
+   commit `--pin` del GT: cambiado, agregado o faltante → falla. (Si el ref base no existe, queda esta comprobación.)
+3. **Corre la copia fija, no la de la app.** Escribe `evals/` y `vitest.config.mjs` del commit del GT en un directorio
+   temporal fuera del repo, enlaza `node_modules` de la app y corre `vitest run` ahí, con `EVAL_APP_ROOT` apuntando a la
+   app. Aunque alguien edite `evals/` o `vitest.config.mjs` de la app, lo que se ejecuta es lo del GT.
+
+Si 1 o 2 detectan algo, sale con `3` sin ejecutar pruebas y lo deja escrito en el reporte (`verdict: "tampered"`).
+
+## Reporte de cada corrida (conteo por escenario)
+
+Cada corrida (pase, falle o se detecte que tocaron `evals/`) escribe en el GT:
+
+    delivery-system/eval-reports/<eval-id>/<AAAAMMDDTHHMMSSZ>-<commit app, 7>[-dirty].json   resumen
+    delivery-system/eval-reports/<eval-id>/<AAAAMMDDTHHMMSSZ>-<commit app, 7>[-dirty].vitest.json   reporte JSON crudo de vitest
+    delivery-system/eval-reports/index.jsonl   una línea por corrida
+
+La hora del nombre es UTC. El resumen trae: `eval`, `at`, `app` (rama, commit, `dirty`), `base` (ref y commit),
+`pinned` (commit del GT y sha256 de cada eval), `tamper` (`ok` y qué se tocó), `verdict` (`pass` | `fail` | `tampered` |
+`could-not-run`), `exit_code`, `totals` (`total`, `passed`, `failed`, `skipped`, `not_passed`), `failed` (id `REG-xx`/`FIL-xx`,
+título y mensaje de cada prueba que falló) y `tests` (estado de cada prueba). Una línea de `index.jsonl` se ve así:
+
+    {"at":"2026-11-29T22:23:49.267Z","eval":"06-ev-registro","app_commit":"0e2e4a1e5682009650f45064621adc093583f221","app_branch":"evals-vitest-pilot","dirty":false,"verdict":"pass","passed":10,"failed":0,"total":10,"failed_ids":[],"tamper_ok":true,"report":"06-ev-registro/20261129T222349Z-0e2e4a1.json"}
+
+Los reportes quedan en el árbol del GT como el veredicto que `eval-run` escribe en el frontmatter de la eval: se commitean
+con la contabilidad del GT de esa corrida.
+
+## Base de las repeticiones
+
+Definida por Joaquín Guerra (DM 2026-11-29 23:03 CET): **scaffold + vitest + evals + contrato, sin el código de las stories.**
+
+- App: rama **`pilot-base`** de rootshift-app-prueba = el scaffold inicial (`18b469e`) + `package.json`/`package-lock.json`
+  (express 5, vitest 5, jsdom) + `vitest.config.mjs` + `evals/` (idéntica a esta carpeta) + README. Sin `src/`, `public/` ni `test/`.
+- Contrato: "Reference shapes" de 03-us-registro y 03-us-filtrar-salas (en este GT), que el builder recibe con cada story.
+- En `pilot-base` las 17 pruebas fallan (no hay app: `src/server.js` no existe); en `evals-vitest-pilot` (registro y
+  filtrar implementados) pasan las 17.
+- Cada repetición parte de `pilot-base`; `--base pilot-base` en el `exec` es contra lo que se mide el diff de `evals/`.

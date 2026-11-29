@@ -5,50 +5,66 @@ part: 06-eval-suite
 type: eval
 owner: "Joaquín Guerra"
 status: in-review
-confidence: medium
+confidence: high
 sources:
-  - "spec: 03-us-registro — sus 9 escenarios de aceptación y su invariante (incluye decisión 0006)"
+  - "spec: 03-us-registro — sus 9 escenarios de aceptación, su invariante y su contrato fijo (Reference shapes; decisiones 0006 y 0007)"
   - "slack: Joaquín Guerra DM 2026-11-29 — pidió las evals de registro ejecutables con vitest, para revisar y aprobar antes del piloto"
+  - "slack: Joaquín Guerra DM 2026-11-29 23:03 CET — 5 cambios (contrato, datos iniciales, mensajes exactos, evals intocables, reporte JSON) y aprobación condicionada a ellos"
 updated: 2026-11-29
 last_validated: "pending"
 validated_by: "pending"
 applies_to: ["reservas-salas"]
 capability: 03-capability-cuenta-acceso
-related: ["03-us-registro", "03-capability-cuenta-acceso", "0006-registro-limites-contrasena-y-mail"]
+related: ["03-us-registro", "03-capability-cuenta-acceso", "0006-registro-limites-contrasena-y-mail", "0007-evals-piloto-contrato-y-ejecucion"]
 tags: ["pilot"]
 runner: vitest
-exec: "npx vitest run evals/registro.eval.test.js"
+exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-registro --file evals/registro.eval.test.js --base pilot-base"
 essential: "true"
 ---
 
 # Registro con mail institucional — evals ejecutables
 
-Archivo: `evals/registro.eval.test.js` en `rootshift-app-prueba` (el `exec` se corre desde la raíz de ese repo).
-Caja negra: cada prueba levanta la app real (`node src/server.js`) en un puerto libre con una base SQLite nueva y
-le habla solo por HTTP (`POST /api/registro` con `{ email, password }`). "Rechazo" = respuesta 4xx **y** ninguna
-cuenta creada en la base. La eval no usa `BASE_URL`: arranca su propia instancia.
+Archivo: `06-eval-suite/vitest/evals/registro.eval.test.js` en este GT (copia fija) = `evals/registro.eval.test.js` en
+`rootshift-app-prueba` (idéntico, y no se puede tocar). El `exec` se corre desde la raíz del repo de la app.
+Caja negra: cada prueba levanta la app real (`node src/server.js`) en un puerto libre con una base SQLite nueva y le habla
+solo por HTTP (`POST /api/registro` con `{ email, password }`). "Rechazo" = el status del contrato, el `message`
+**exacto** (igualdad estricta) y ninguna cuenta creada en la base. La eval no usa `BASE_URL`: arranca su propia instancia.
 
 ## What it checks
 
-| Test | Escenario / regla de 03-us-registro |
-|------|-------------------------------------|
-| REG-01 | Registro exitoso — `ana@facultad.example` + contraseña de 8 → cuenta con rol `estudiante` (verificado en la base) |
-| REG-02 | Dominio no permitido — `ana@gmail.com` rechazado; el mensaje dice "solo" y `@facultad.example` |
-| REG-03 | Subdominio no permitido — `ana@sub.facultad.example` rechazado |
-| REG-04 | Dominio extendido no permitido — `ana@facultad.example.com` rechazado |
-| REG-05 | Mail ya registrado — segundo registro rechazado; mensaje "ya está registrado"; queda 1 cuenta |
-| REG-06 | Duplicado con otras mayúsculas — `Ana@Facultad.Example` rechazado como duplicado |
-| REG-07 | Contraseña corta — 7 caracteres rechazada; mensaje "al menos 8" |
-| REG-08 | Contraseña demasiado larga — 129 rechazada (mensaje con 128); 128 aceptada (decisión 0006) |
-| REG-09 | No ASCII antes del @ — `josé@…` y 65 caracteres rechazados; 64 caracteres y `. _ % + -` aceptados (decisión 0006) |
-| REG-10 | Invariante — el registro nunca crea un Administrador, aunque el pedido mande `role: administrador` |
+| Test | Escenario / regla de 03-us-registro | Se exige |
+|------|-------------------------------------|----------|
+| REG-01 | Registro exitoso — `ana@facultad.example` + contraseña de 8 | 201 `{ email, role: "estudiante" }` y la cuenta en `users` con rol `estudiante` |
+| REG-02 | Dominio no permitido — `ana@gmail.com` | 400 · `Solo se aceptan mails @facultad.example.` · 0 cuentas |
+| REG-03 | Subdominio no permitido — `ana@sub.facultad.example` | 400 · `Solo se aceptan mails @facultad.example.` · 0 cuentas |
+| REG-04 | Dominio extendido — `ana@facultad.example.com` | 400 · `Solo se aceptan mails @facultad.example.` · 0 cuentas |
+| REG-05 | Mail ya registrado | 409 · `Ese mail ya está registrado.` · queda 1 cuenta |
+| REG-06 | Duplicado con otras mayúsculas — `Ana@Facultad.Example` | 409 · `Ese mail ya está registrado.` · queda 1 cuenta |
+| REG-07 | Contraseña de 7 caracteres | 400 · `La contraseña debe tener al menos 8 caracteres.` · 0 cuentas |
+| REG-08 | Contraseña de 129 / 128 caracteres (decisión 0006) | 129 → 400 · `La contraseña no puede superar los 128 caracteres.`; 128 → 201 |
+| REG-09 | No ASCII antes del @ (decisión 0006) | `josé@…` y 65 caracteres → 400 · `Solo se aceptan mails @facultad.example.`; 64 caracteres y `. _ % + -` → 201 |
+| REG-10 | Invariante — nunca crea un Administrador | con `role: "administrador"` en el pedido → 201 y la cuenta queda `estudiante` |
+
+Los textos salen de 03-us-registro › Reference shapes › Mensajes de rechazo. `Sólo se aceptan…` o `… ya está registrada.` hacen fallar la eval.
 
 ## Pass condition
 
-`npx vitest run evals/registro.eval.test.js` termina con código 0: las 10 pruebas pasan contra la app.
+El `exec` termina con código 0: las 10 pruebas pasan contra la app, corridas desde la copia fija del GT y sin que la
+corrida haya tocado `evals/`. Exit 1 = alguna prueba falló; exit 3 = la corrida tocó `evals/` (no se ejecuta nada);
+exit 4 = no se pudo correr (p. ej. falta `node_modules` en la app).
 
-## Contract it assumes (not pinned by the story)
+## Contract
 
-- `npm start` / `node src/server.js` respeta `PORT` y `DB_FILE`.
-- `POST /api/registro` acepta JSON `{ email, password }`; responde 2xx al crear, 4xx al rechazar, con `message` en el cuerpo.
-- La base SQLite tiene la tabla `users` con columnas `email` (guardado en minúsculas) y `role` (`estudiante` | `administrador`).
+El contrato ya no se asume: está fijado en 03-us-registro › Reference shapes (rutas, campos, status, mensajes exactos,
+esquema de `users`, `src/server.js` con `PORT`/`DB_FILE`, Node 24 + `node:sqlite`).
+
+## Cómo se corre (evals intocables + reporte por corrida)
+
+Ver [vitest/README.md](vitest/README.md). En corto: `run-eval.mjs` (1) falla si el diff de la corrida contra `pilot-base`
+toca `evals/` o si `evals/` de la app difiere de la copia fija; (2) escribe la copia fija del commit del GT (evals +
+`vitest.config.mjs`) en un directorio temporal y corre vitest ahí contra la app real; (3) guarda el reporte JSON de vitest
+y un resumen en `delivery-system/eval-reports/06-ev-registro/<UTC>-<commit app>.json` (+ `.vitest.json`) y una línea en
+`delivery-system/eval-reports/index.jsonl`.
+
+Base de las repeticiones: rama `pilot-base` de rootshift-app-prueba (scaffold + vitest + evals + contrato, sin código de
+stories). Ahí las 10 pruebas fallan; en la implementación actual pasan las 10.

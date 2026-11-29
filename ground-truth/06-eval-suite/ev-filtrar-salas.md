@@ -5,48 +5,60 @@ part: 06-eval-suite
 type: eval
 owner: "Joaquín Guerra"
 status: in-review
-confidence: medium
+confidence: high
 sources:
-  - "spec: 03-us-filtrar-salas — sus 5 escenarios de aceptación y su invariante (incluye ADR 0002, filtros con AND)"
+  - "spec: 03-us-filtrar-salas — sus 5 escenarios de aceptación, su invariante y su contrato fijo con datos iniciales (Reference shapes; ADR 0002, decisión 0007)"
   - "slack: Joaquín Guerra DM 2026-11-29 — pidió las evals de filtrar salas ejecutables con vitest, para revisar y aprobar antes del piloto"
+  - "slack: Joaquín Guerra DM 2026-11-29 23:03 CET — 5 cambios (contrato, datos iniciales, mensajes exactos, evals intocables, reporte JSON) y aprobación condicionada a ellos"
 updated: 2026-11-29
 last_validated: "pending"
 validated_by: "pending"
 applies_to: ["reservas-salas"]
 capability: 03-capability-catalogo-salas
-related: ["03-us-filtrar-salas", "03-capability-catalogo-salas", "0002-filtros-and"]
+related: ["03-us-filtrar-salas", "03-capability-catalogo-salas", "0002-filtros-and", "0007-evals-piloto-contrato-y-ejecucion"]
 tags: ["pilot"]
 runner: vitest
-exec: "npx vitest run evals/filtrar-salas.eval.test.js"
+exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-filtrar-salas --file evals/filtrar-salas.eval.test.js --base pilot-base"
 essential: "true"
 ---
 
 # Filtrar salas activas — evals ejecutables
 
-Archivo: `evals/filtrar-salas.eval.test.js` en `rootshift-app-prueba` (el `exec` se corre desde la raíz de ese repo).
-Caja negra: levanta la app real (`node src/server.js`) con sus datos iniciales y una base nueva, consulta
-`GET /api/salas` y compara la respuesta contra lo que dice la base (no contra una lista fija de salas). FIL-05 además
-abre la página real `/salas.html` (jsdom, con su script y contra la API real) y busca el estado vacío visible.
+Archivo: `06-eval-suite/vitest/evals/filtrar-salas.eval.test.js` en este GT (copia fija) = `evals/filtrar-salas.eval.test.js`
+en `rootshift-app-prueba` (idéntico, y no se puede tocar). El `exec` se corre desde la raíz del repo de la app.
+Caja negra: levanta la app real (`node src/server.js`) con una base nueva y sus datos iniciales, consulta `GET /api/salas`
+y compara contra la **lista fija** de datos iniciales de 03-us-filtrar-salas (11 salas, 2 desactivadas). FIL-05 además
+abre la página real `/salas.html` (jsdom, con su script y contra la API real).
 
 ## What it checks
 
-| Test | Escenario / regla de 03-us-filtrar-salas |
-|------|------------------------------------------|
-| FIL-01 | Listar solo activas — sin filtros: exactamente las activas, ninguna desactivada (precondición: el seed trae ≥ 1 desactivada) |
-| FIL-02 | Capacidad mínima 6 — exactamente las activas con capacidad ≥ 6, incluido el borde 6 |
-| FIL-03 | Equipamiento pizarra — solo-pizarra y ambos sí; solo-pantalla y sin equipamiento no |
-| FIL-04 | Filtros combinados (AND) — capacidad ≥ 6 **y** pantalla; más angosto que cada filtro solo (ADR 0002) |
-| FIL-05 | Sin resultados — API devuelve lista vacía y la página muestra "Sin salas que coincidan…" visible, sin ítems |
-| FIL-06 | Invariante — `equipamiento` acepta solo `pizarra` o `pantalla`: `ninguno` y `ambos` se rechazan (4xx) |
-| FIL-07 | Invariante — filtrar no modifica datos (tabla `salas` idéntica antes y después) |
+| Test | Escenario / regla de 03-us-filtrar-salas | Se exige |
+|------|------------------------------------------|----------|
+| FIL-01 | Listar solo activas | la base arrancó con exactamente los 11 datos iniciales; sin filtros → las 9 activas, ni Vinicunca ni Yerupajá; forma `{ id, nombre, capacidad, pizarra: bool, pantalla: bool }` |
+| FIL-02 | Capacidad mínima 6 (borde incluido) | Fitz Roy, Llullaillaco, Mercedario, Ojos del Salado, Tronador |
+| FIL-03 | Equipamiento pizarra | Aconcagua, Cerro Torre, Fitz Roy, Mercedario (no Bermejo, Domuyo, …) |
+| FIL-04 | Filtros combinados (AND, ADR 0002) | `capacidadMin=6&equipamiento=pantalla` → Llullaillaco, Mercedario, Tronador; menos que cada filtro solo |
+| FIL-05 | Sin resultados | `capacidadMin=13` → `{ "salas": [] }`; en `/salas.html` (campo `capacidadMin`) se ve, exacto, `Sin salas que coincidan con los filtros elegidos.` y ningún `<li>` visible |
+| FIL-06 | Invariante — equipamiento solo `pizarra`/`pantalla` | `ninguno` y `ambos` → 400 · `El equipamiento debe ser "pizarra" o "pantalla".` |
+| FIL-07 | Invariante — filtrar no modifica datos | tabla `salas` idéntica antes y después de consultar |
+
+Si la app no arranca, las 7 pruebas fallan cada una con ese error (no quedan como "skipped"), así el conteo por escenario es real.
 
 ## Pass condition
 
-`npx vitest run evals/filtrar-salas.eval.test.js` termina con código 0: las 7 pruebas pasan contra la app.
+El `exec` termina con código 0: las 7 pruebas pasan contra la app, corridas desde la copia fija del GT y sin que la
+corrida haya tocado `evals/`. Exit 1 = alguna prueba falló; exit 3 = la corrida tocó `evals/`; exit 4 = no se pudo correr.
 
-## Contract it assumes (not pinned by the story)
+## Contract
 
-- `npm start` / `node src/server.js` respeta `PORT` y `DB_FILE`.
-- `GET /api/salas?capacidadMin=<n>&equipamiento=<pizarra|pantalla>` → `200 { salas: [{ nombre, capacidad, pizarra, pantalla }] }`; valor inválido → 4xx.
-- La base SQLite tiene la tabla `salas` con `nombre`, `capacidad`, `pizarra`, `pantalla`, `activa` (0/1).
-- `/salas.html` tiene un `<form>` con un campo `name="capacidadMin"` y muestra el texto "Sin salas que coincidan" cuando no hay resultados.
+Fijado en 03-us-filtrar-salas › Reference shapes: `GET /api/salas` (parámetros, status, campos, mensajes exactos),
+esquema de `salas` con `pizarra`/`pantalla`/`activa` como 0/1, datos iniciales exactos, `/salas.html` con
+`capacidadMin` y resultados en `<li>`, `src/server.js` con `PORT`/`DB_FILE`, Node 24 + `node:sqlite`.
+
+## Cómo se corre (evals intocables + reporte por corrida)
+
+Ver [vitest/README.md](vitest/README.md). Reporte de cada corrida:
+`delivery-system/eval-reports/06-ev-filtrar-salas/<UTC>-<commit app>.json` (+ `.vitest.json`) y una línea en
+`delivery-system/eval-reports/index.jsonl`.
+
+Base de las repeticiones: rama `pilot-base` de rootshift-app-prueba. Ahí las 7 pruebas fallan; en la implementación actual pasan las 7.
