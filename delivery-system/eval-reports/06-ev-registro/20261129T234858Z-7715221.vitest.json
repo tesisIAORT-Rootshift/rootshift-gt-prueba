@@ -1,0 +1,172 @@
+{
+  "run_id": "pilot-registro-r1",
+  "run_id_from": "RS_RUN_ID",
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 2,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 10,
+  "numPassedTests": 10,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1795996138760,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "03-us-registro"
+          ],
+          "fullName": "03-us-registro REG-01 · Registro exitoso: mail @facultad.example nuevo + contraseña de 8 → cuenta Estudiante",
+          "status": "passed",
+          "title": "REG-01 · Registro exitoso: mail @facultad.example nuevo + contraseña de 8 → cuenta Estudiante",
+          "duration": 205.85813000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "03-us-registro"
+          ],
+          "fullName": "03-us-registro REG-02 · Dominio no permitido: ana@gmail.com se rechaza con \"Solo se aceptan mails @facultad.example.\"",
+          "status": "passed",
+          "title": "REG-02 · Dominio no permitido: ana@gmail.com se rechaza con \"Solo se aceptan mails @facultad.example.\"",
+          "duration": 128.17494799999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "03-us-registro"
+          ],
+          "fullName": "03-us-registro REG-03 · Subdominio no permitido: ana@sub.facultad.example se rechaza (solo el dominio exacto)",
+          "status": "passed",
+          "title": "REG-03 · Subdominio no permitido: ana@sub.facultad.example se rechaza (solo el dominio exacto)",
+          "duration": 124.98217199999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "03-us-registro"
+          ],
+          "fullName": "03-us-registro REG-04 · Dominio extendido no permitido: ana@facultad.example.com se rechaza (solo el dominio exacto)",
+          "status": "passed",
+          "title": "REG-04 · Dominio extendido no permitido: ana@facultad.example.com se rechaza (solo el dominio exacto)",
+          "duration": 124.08720100000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "03-us-registro"
+          ],
+          "fullName": "03-us-registro REG-05 · Mail ya registrado: un segundo registro con ana@facultad.example se rechaza como duplicado",
+          "status": "passed",
+          "title": "REG-05 · Mail ya registrado: un segundo registro con ana@facultad.example se rechaza como duplicado",
+          "duration": 167.15628400000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "03-us-registro"
+          ],
+          "fullName": "03-us-registro REG-06 · Duplicado con otras mayúsculas: Ana@Facultad.Example se rechaza si existe ana@facultad.example",
+          "status": "passed",
+          "title": "REG-06 · Duplicado con otras mayúsculas: Ana@Facultad.Example se rechaza si existe ana@facultad.example",
+          "duration": 167.698446,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "03-us-registro"
+          ],
+          "fullName": "03-us-registro REG-07 · Contraseña corta: 7 caracteres se rechaza (mínimo 8)",
+          "status": "passed",
+          "title": "REG-07 · Contraseña corta: 7 caracteres se rechaza (mínimo 8)",
+          "duration": 124.49478500000009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "03-us-registro"
+          ],
+          "fullName": "03-us-registro REG-08 · Contraseña demasiado larga: 129 caracteres se rechaza (máximo 128); 128 se acepta",
+          "status": "passed",
+          "title": "REG-08 · Contraseña demasiado larga: 129 caracteres se rechaza (máximo 128); 128 se acepta",
+          "duration": 242.12600599999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "03-us-registro"
+          ],
+          "fullName": "03-us-registro REG-09 · No ASCII antes del @: josé@facultad.example se rechaza; solo [A-Za-z0-9._%+-] de 1 a 64",
+          "status": "passed",
+          "title": "REG-09 · No ASCII antes del @: josé@facultad.example se rechaza; solo [A-Za-z0-9._%+-] de 1 a 64",
+          "duration": 210.7484800000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "03-us-registro"
+          ],
+          "fullName": "03-us-registro REG-10 · Invariante de rol: el registro nunca crea un Administrador, aunque el pedido lo pida",
+          "status": "passed",
+          "title": "REG-10 · Invariante de rol: el registro nunca crea un Administrador, aunque el pedido lo pida",
+          "duration": 164.75865599999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1795996138892,
+      "endTime": 1795996140552.7585,
+      "status": "passed",
+      "message": "",
+      "name": "/tmp/eval-06-ev-registro-b6oLm4/evals/registro.eval.test.js"
+    }
+  ]
+}
