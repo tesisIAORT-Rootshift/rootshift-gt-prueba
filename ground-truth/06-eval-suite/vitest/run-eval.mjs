@@ -7,7 +7,7 @@
 //
 // Se corre desde la raíz del repo de la app (es el `exec` de cada eval; `eval-run` de Rootshift lo ejecuta tal cual).
 // Opciones: --app <dir> (default: cwd) · --base <ref> (default: $EVAL_BASE_REF o pilot-base) · --pin <rev del GT>
-// (default: $EVAL_PIN o HEAD) · --reports <dir> (default: $EVAL_REPORTS_DIR o <GT>/delivery-system/eval-reports).
+// (default: $EVAL_PIN o HEAD) · --run-id <id> (default: $RS_RUN_ID o, si falta, el commit de la app) · --reports <dir> (default: $EVAL_REPORTS_DIR o <GT>/delivery-system/eval-reports).
 //
 // Qué hace, en orden:
 //  1. EVALS INTOCABLES (a). Si el ref base existe en el repo de la app, falla si el diff de la corrida toca `evals/`:
@@ -84,6 +84,9 @@ for (const rel of appEvals.keys()) if (!pinned.has(rel)) touched.add(`${rel} (no
 
 // ---- identidad de la corrida ----
 const appHead = (gitOk(APP, 'rev-parse', 'HEAD') || '').trim() || null;
+const RUN_ID_FROM = opt('run-id') ? '--run-id' : process.env.RS_RUN_ID ? 'RS_RUN_ID' : appHead ? 'app-commit' : 'none';
+const RUN_ID = opt('run-id') || process.env.RS_RUN_ID || appHead || null;
+process.env.RS_RUN_ID = RUN_ID || '';                       // exportado: vitest y la app lo heredan
 const appBranch = (gitOk(APP, 'rev-parse', '--abbrev-ref', 'HEAD') || '').trim() || null;
 const appDirty = !!(gitOk(APP, 'status', '--porcelain', '--untracked-files=no') || '').trim();
 const at = new Date();
@@ -91,7 +94,9 @@ const stamp = at.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 const stem = path.join(reportsDir, evalId, `${stamp}-${(appHead || 'nohead').slice(0, 7)}${appDirty ? '-dirty' : ''}`);
 const report = {
   eval: evalId, file, at: at.toISOString(),
-  run_id: process.env.RS_RUN_ID || null,                    // eval-run no lo pasa hoy al exec; queda null salvo que se exporte
+  // RS_RUN_ID ata el reporte a su corrida. Rootshift (v0.105.0) no lo exporta al exec: si no viene en el entorno
+  // (o por --run-id), el respaldo es el commit de la app que se midió, y `run_id_from` dice de dónde salió.
+  run_id: RUN_ID, run_id_from: RUN_ID_FROM,
   env: process.env.BASE_URL ? { base_url: process.env.BASE_URL } : null,
   app: { root: APP, branch: appBranch, commit: appHead, dirty: appDirty },
   base: { ref: baseRef, commit: baseSha },
@@ -106,6 +111,7 @@ const save = () => {
   fs.writeFileSync(stem + '.json', JSON.stringify(report, null, 2) + '\n');
   const line = { at: report.at, eval: evalId, app_commit: appHead, app_branch: appBranch, dirty: appDirty, verdict: report.verdict,
     passed: report.totals?.passed ?? null, failed: report.totals?.failed ?? null, total: report.totals?.total ?? null,
+    run_id: report.run_id, run_id_from: report.run_id_from, pin: pinSha,
     failed_ids: report.failed.map((f) => f.id).filter(Boolean), tamper_ok: report.tamper.ok, report: path.relative(reportsDir, stem + '.json') };
   fs.appendFileSync(path.join(reportsDir, 'index.jsonl'), JSON.stringify(line) + '\n');
   console.error(`(run-eval: reporte en ${stem}.json)`);
@@ -147,7 +153,7 @@ try {
       }
     }
     fs.mkdirSync(path.dirname(stem), { recursive: true });
-    fs.writeFileSync(stem + '.vitest.json', JSON.stringify(raw, null, 2) + '\n');
+    fs.writeFileSync(stem + '.vitest.json', JSON.stringify({ run_id: RUN_ID, run_id_from: RUN_ID_FROM, ...raw }, null, 2) + '\n');
     report.vitest_report = path.basename(stem) + '.vitest.json';
   }
   save();

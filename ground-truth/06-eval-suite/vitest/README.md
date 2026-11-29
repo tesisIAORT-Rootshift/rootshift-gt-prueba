@@ -29,6 +29,12 @@ Opciones: `--app <dir>` (default: el directorio actual) · `--base <ref>` (defau
 `--pin <commit del GT>` (default `$EVAL_PIN` o `HEAD`) · `--reports <dir>` (default `$EVAL_REPORTS_DIR` o
 `<GT>/delivery-system/eval-reports`).
 
+**Pin y run id (piloto, pedido de Joaquín 2026-11-30):** el `exec` de las dos evals pasa `--pin ff4a058164b238c293048987293a08a051d9c3cf`
+(el commit de la aprobación, decisión 0007), así las 6 repeticiones se miden contra la misma copia de las evals aunque el GT
+avance. Cada reporte (`.json`, `.vitest.json` y la línea de `index.jsonl`) lleva `run_id`: `--run-id` o `$RS_RUN_ID` si
+vienen; si no (Rootshift v0.105.0 no lo exporta al exec), el commit de la app medido. `run_id_from` dice cuál se usó, y
+`run-eval` deja `RS_RUN_ID` exportado para vitest y la app.
+
 Códigos de salida: `0` pasan todas · `1` alguna falla · `2` uso / GT mal armado · `3` la corrida tocó `evals/` (no se
 ejecuta nada) · `4` no se pudo correr (p. ej. falta `node_modules` de la app: `npm ci`).
 
