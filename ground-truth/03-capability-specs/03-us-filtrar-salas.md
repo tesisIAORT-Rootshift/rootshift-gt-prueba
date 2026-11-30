@@ -5,7 +5,7 @@ part: "03-capability-specs"
 type: user-story
 owner: "Joaquín Guerra"
 status: approved
-delivery_status: merged
+delivery_status: shipped
 delivery:
   - "PR #local-merge:53cdd08a9a32d00e63d1976f18c7b81259f62e94 — in-review → merged (2026-11-30T00:02Z)"
 confidence: high
