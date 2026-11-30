@@ -22,6 +22,12 @@ tags: ["pilot"]
 runner: vitest
 exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-filtrar-salas --file evals/filtrar-salas.eval.test.js --base pilot-base --pin ff4a058164b238c293048987293a08a051d9c3cf"
 essential: "true"
+last_run: "2026-11-30T00:08:09.217Z"
+last_verdict: pass
+last_run_id: "capability-delivery-loop-03-us-filtrar-salas-20261130-0005"
+last_run_joined_by: target
+last_judged_by: runner
+last_env: local
 ---
 
 # Filtrar salas activas — evals ejecutables
