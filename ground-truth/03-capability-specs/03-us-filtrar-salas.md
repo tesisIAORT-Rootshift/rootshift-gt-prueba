@@ -5,7 +5,9 @@ part: "03-capability-specs"
 type: user-story
 owner: "Joaquín Guerra"
 status: approved
-delivery_status: in-progress
+delivery_status: merged
+delivery:
+  - "PR #local-merge-b60e260c49be35bc98471a7d57c0c69653a9efdf — in-progress → merged (2026-11-30T00:08Z)"
 confidence: high
 sources:
   - "prd: /sources/PRD_reservas_salas.md (noviembre 2026) — §4 CAP-2"
