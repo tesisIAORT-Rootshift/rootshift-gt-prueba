@@ -88,7 +88,11 @@ const RUN_ID_FROM = opt('run-id') ? '--run-id' : process.env.RS_RUN_ID ? 'RS_RUN
 const RUN_ID = opt('run-id') || process.env.RS_RUN_ID || appHead || null;
 process.env.RS_RUN_ID = RUN_ID || '';                       // exportado: vitest y la app lo heredan
 const appBranch = (gitOk(APP, 'rev-parse', '--abbrev-ref', 'HEAD') || '').trim() || null;
-const appDirty = !!(gitOk(APP, 'status', '--porcelain', '--untracked-files=no') || '').trim();
+// dirty = cualquier cambio sin commitear en la app, INCLUIDOS los archivos nuevos sin trackear (respetando .gitignore,
+// así node_modules no cuenta). Antes iba con --untracked-files=no y un src/ recién creado sin commitear figuraba dirty=false.
+const appStatus = (gitOk(APP, 'status', '--porcelain', '--untracked-files=all') || '').split('\n').filter(Boolean);
+const appDirty = appStatus.length > 0;
+const appUntracked = appStatus.filter((l) => l.startsWith('??')).length;
 const at = new Date();
 const stamp = at.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 const stem = path.join(reportsDir, evalId, `${stamp}-${(appHead || 'nohead').slice(0, 7)}${appDirty ? '-dirty' : ''}`);
@@ -98,7 +102,7 @@ const report = {
   // (o por --run-id), el respaldo es el commit de la app que se midió, y `run_id_from` dice de dónde salió.
   run_id: RUN_ID, run_id_from: RUN_ID_FROM,
   env: process.env.BASE_URL ? { base_url: process.env.BASE_URL } : null,
-  app: { root: APP, branch: appBranch, commit: appHead, dirty: appDirty },
+  app: { root: APP, branch: appBranch, commit: appHead, dirty: appDirty, dirty_files: appStatus.length, untracked_files: appUntracked },
   base: { ref: baseRef, commit: baseSha },
   pinned: { gt_commit: pinSha, files: Object.fromEntries([...pinned].map(([k, v]) => [k, sha256(v)])) },
   tamper: { ok: touched.size === 0, touched: [...touched] },
@@ -109,7 +113,7 @@ const report = {
 const save = () => {
   fs.mkdirSync(path.dirname(stem), { recursive: true });
   fs.writeFileSync(stem + '.json', JSON.stringify(report, null, 2) + '\n');
-  const line = { at: report.at, eval: evalId, app_commit: appHead, app_branch: appBranch, dirty: appDirty, verdict: report.verdict,
+  const line = { at: report.at, eval: evalId, app_commit: appHead, app_branch: appBranch, dirty: appDirty, untracked: appUntracked, verdict: report.verdict,
     passed: report.totals?.passed ?? null, failed: report.totals?.failed ?? null, total: report.totals?.total ?? null,
     run_id: report.run_id, run_id_from: report.run_id_from, pin: pinSha,
     failed_ids: report.failed.map((f) => f.id).filter(Boolean), tamper_ok: report.tamper.ok, report: path.relative(reportsDir, stem + '.json') };

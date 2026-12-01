@@ -16,6 +16,7 @@ validated_by: "Joaquín Guerra"
 approved_on: "2026-11-29T23:03+01:00"
 approval: "conditional — Joaquín Guerra, Slack DM 2026-11-29 23:03 CET: approved once the 5 requested changes are applied (contract, fixed seed, exact messages, untouchable evals, JSON report per run); applied and verified 2026-11-29 (decision 0007)"
 applies_to: ["reservas-salas"]
+story: 03-us-filtrar-salas
 capability: 03-capability-catalogo-salas
 related: ["03-us-filtrar-salas", "03-capability-catalogo-salas", "0002-filtros-and", "0007-evals-piloto-contrato-y-ejecucion"]
 tags: ["pilot"]

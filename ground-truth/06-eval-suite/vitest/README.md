@@ -59,7 +59,7 @@ Cada corrida (pase, falle o se detecte que tocaron `evals/`) escribe en el GT:
     delivery-system/eval-reports/<eval-id>/<AAAAMMDDTHHMMSSZ>-<commit app, 7>[-dirty].vitest.json   reporte JSON crudo de vitest
     delivery-system/eval-reports/index.jsonl   una línea por corrida
 
-La hora del nombre es UTC. El resumen trae: `eval`, `at`, `app` (rama, commit, `dirty`), `base` (ref y commit),
+La hora del nombre es UTC. El resumen trae: `eval`, `at`, `app` (rama, commit, `dirty`, `dirty_files`, `untracked_files`; `dirty` es true ante cualquier cambio sin commitear, **incluidos archivos nuevos sin trackear** — desde `pilot-evals-v2`; antes los sin trackear no contaban), `base` (ref y commit),
 `pinned` (commit del GT y sha256 de cada eval), `tamper` (`ok` y qué se tocó), `verdict` (`pass` | `fail` | `tampered` |
 `could-not-run`), `exit_code`, `totals` (`total`, `passed`, `failed`, `skipped`, `not_passed`), `failed` (id `REG-xx`/`FIL-xx`,
 título y mensaje de cada prueba que falló) y `tests` (estado de cada prueba). Una línea de `index.jsonl` se ve así:
