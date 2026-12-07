@@ -3,6 +3,9 @@
 // lectura) para saber la verdad de los datos (qué salas están activas, qué cuentas existen).
 // `startApp({ env })` agrega variables de entorno a la app (p. ej. ADMIN_EMAIL / ADMIN_PASSWORD de 03-us-login-logout);
 // una variable con valor `undefined` se quita del entorno. Sin argumentos se comporta igual que antes.
+// `stopAndReadDb()` (03-us-login-logout, LOG-08) para la app, espera a que el proceso termine y devuelve los bytes crudos
+// de la base completa: el archivo SQLite más sus archivos `-wal` y `-journal` si quedaron (así no importa si la app usa WAL
+// ni si alcanzó a hacer checkpoint). Lectura de bytes, sin abrir la base ni fijar el nombre de ninguna tabla.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -58,10 +61,22 @@ export async function startApp({ env: extraEnv = {} } = {}) {
   const stop = () =>
     new Promise((resolve) => {
       const done = () => { fs.rmSync(dir, { recursive: true, force: true }); resolve(); };
-      if (child.exitCode !== null) return done();
+      if (child.exitCode !== null || child.signalCode !== null) return done();
       child.once('exit', done);
       child.kill();
     });
 
-  return { base, query, stop };
+  const stopAndReadDb = () =>
+    new Promise((resolve) => {
+      const read = () => {
+        const parts = [dbFile, `${dbFile}-wal`, `${dbFile}-journal`].filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f));
+        fs.rmSync(dir, { recursive: true, force: true });
+        resolve(Buffer.concat(parts));
+      };
+      if (child.exitCode !== null || child.signalCode !== null) return read();
+      child.once('exit', read);
+      child.kill();
+    });
+
+  return { base, query, stop, stopAndReadDb };
 }

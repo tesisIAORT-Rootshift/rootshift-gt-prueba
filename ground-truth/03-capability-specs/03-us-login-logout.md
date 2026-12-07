@@ -4,15 +4,18 @@ title: "CUENTA-2 · Login y logout"
 part: "03-capability-specs"
 type: user-story
 owner: "Joaquín Guerra"
-status: in-review
+status: approved
 delivery_status: backlog
 confidence: high
 sources:
   - "prd: /sources/PRD_reservas_salas.md (noviembre 2026) — §4 CAP-1 · §3 (primer administrador en datos iniciales)"
+  - "slack: Joaquín Guerra DM 2026-12-07 23:54 CET — aprueba el contrato y responde las 6 preguntas abiertas (APIs públicas por diseño, desvío PRD §6, ADMIN_* fuera de alcance, 403, mail sin mayúsculas, FIL-05 con sesión)"
   - "slack: Joaquín Guerra DM 2026-12-06/07 — decisión transversal b (admin desde ADMIN_EMAIL/ADMIN_PASSWORD con el contrato de login; estudiantes por POST /api/registro) y \"arrancá con el contrato de login sobre la base 1\" (decisión 0008)"
 updated: 2026-12-07
-last_validated: "pending"
-validated_by: "pending"
+last_validated: "2026-12-07"
+validated_by: "Joaquín Guerra"
+approved_on: "2026-12-07T23:54+01:00"
+approval: "Joaquín Guerra, Slack DM 2026-12-07 23:54 CET: contrato aprobado; respuestas a las 6 preguntas aplicadas (Notes)"
 applies_to: ["reservas-salas"]
 capability: 03-capability-cuenta-acceso
 depends_on: ["03-us-registro"]
@@ -38,6 +41,9 @@ tags: []
 
 - Existen al menos un Estudiante y un Administrador (datos iniciales o registro previo).[^1]
 - Piloto (decisión 0008): el Administrador sale de `ADMIN_EMAIL` / `ADMIN_PASSWORD` al arrancar; los Estudiantes se crean con `POST /api/registro`.
+- **Desvío del piloto respecto del PRD §6** (datos iniciales: 1 admin y 5 estudiantes): en el piloto **no se siembran
+  estudiantes** y el admin no está en los datos iniciales sino en el entorno. Motivo: decisión transversal b (decisión 0008
+  §1–§2), aprobada por Joaquín Guerra el 2026-12-07. El resto del PRD §6 no cambia.
 
 ## Acceptance criteria — scenarios (Given / When / Then)
 
@@ -88,7 +94,7 @@ Sin sesión válida no se sirve contenido protegido. El rol Estudiante nunca obt
 
 ### Reference shapes
 
-Contrato **propuesto** (binding una vez aprobado por Joaquín Guerra) — lo comparten las evals ejecutables
+Contrato **aprobado** por Joaquín Guerra (Slack DM 2026-12-07 23:54 CET), binding — lo comparten las evals ejecutables
 (06-ev-login-logout) y cualquier repetición del piloto; si el builder elige otra forma, la eval falla por la forma.
 Se apoya en el contrato de 03-us-registro (runtime, `users`, hash scrypt) y no cambia nada de él.
 
@@ -105,7 +111,8 @@ respeta **`PORT`** y **`DB_FILE`**. Además, al arrancar (antes de atender pedid
 vive **en el servidor** (tabla a elección del builder; el token nunca se guarda en claro): cerrar sesión la invalida aunque
 alguien reenvíe la cookie vieja. Sin vencimiento por tiempo (el PRD no lo pide). Cada login abre una sesión nueva.
 
-**`POST /api/login`** — pedido JSON `{ "email": string, "password": string }`. El mail se compara sin distinguir mayúsculas.
+**`POST /api/login`** — pedido JSON `{ "email": string, "password": string }`. El mail se compara sin distinguir mayúsculas
+(como el registro, que lo guarda en minúsculas; confirmado por Joaquín Guerra 2026-12-07).
 
 | Caso | Status | Cuerpo |
 |------|--------|--------|
@@ -120,6 +127,11 @@ alguien reenvíe la cookie vieja. Sin vencimiento por tiempo (el PRD no lo pide)
 **`POST /api/logout`** → `204` siempre (con o sin sesión). Si había sesión, la borra en el servidor; la respuesta borra la
 cookie (`Set-Cookie: sid=; Max-Age=0` o `Expires` en el pasado, `Path=/`).
 
+**APIs y sesión** — **las APIs de salas y registro son públicas por diseño; solo `/api/me` exige sesión en esta story.**
+`GET /api/salas` (03-us-filtrar-salas), `POST /api/registro` (03-us-registro), `POST /api/login` y `POST /api/logout`
+responden igual con o sin sesión. Es una decisión del piloto, no un olvido: la regla "sin sesión → login" del PRD es sobre
+páginas, no sobre la API.
+
 **`GET /api/me`** → con sesión válida `200 { "id": number, "email": string, "role": string }`; sin sesión (o con una
 cookie que no corresponde a una sesión viva) `401 { "error": "unauthenticated", "field": null, "message": string }`.
 
@@ -130,7 +142,8 @@ cookie que no corresponde a una sesión viva) `401 { "error": "unauthenticated",
   al enviarlo hace `POST /api/login` y, si da `200`, navega a `home`; si no, muestra el `message`.
 - **`/admin.html`** (pantalla de administrador): con sesión de `administrador` → `200` y un `<h1>Administración</h1>`.
   Con sesión de `estudiante` → **`403`** con una página que dice exactamente `No tenés permiso para ver esta página.` y
-  **sin** el contenido de administrador. Sin sesión → `302` a `/login.html` como cualquier página protegida.
+  **sin** el contenido de administrador (403 con mensaje y no redirección: confirmado por Joaquín Guerra 2026-12-07).
+  Sin sesión → `302` a `/login.html` como cualquier página protegida.
 - **`/salas.html`** queda protegida: es la home del estudiante (y la usa el admin también).
 
 **Mensajes — texto exacto** (igualdad estricta en las evals)
@@ -147,7 +160,9 @@ cookie que no corresponde a una sesión viva) `401 { "error": "unauthenticated",
 del token (o algo equivalente), nunca el token tal cual.
 
 **Fuera de alcance** (no implementar): vencimiento de sesión, "recordarme", límite de intentos de login (el PRD no lo
-define; ver cobertura), cambio o recuperación de contraseña, gestión de usuarios por el admin.
+define; ver cobertura), cambio o recuperación de contraseña, gestión de usuarios por el admin, y **validar `ADMIN_EMAIL` /
+`ADMIN_PASSWORD`** (ni dominio `@facultad.example` ni largo de contraseña: el admin del entorno se toma tal cual viene; decidido por
+Joaquín Guerra 2026-12-07).
 
 ## Definition of done
 
@@ -158,27 +173,25 @@ define; ver cobertura), cambio o recuperación de contraseña, gestión de usuar
 
 | Scenario | Eval | Pass condition |
 |----------|------|----------------|
-| Login exitoso | 06-ev-login-logout · LOG-01 | Sesión creada (`sid` HttpOnly); `/api/me` con su rol; home según rol responde 200 |
+| Login exitoso | 06-ev-login-logout · LOG-01 | Sesión creada (`sid` HttpOnly, `SameSite=Lax`, `Path=/`); `/api/me` con su rol; home según rol responde 200 |
 | Credenciales inválidas | 06-ev-login-logout · LOG-02 | 401 · texto exacto · sin cookie `sid` |
 | Redirección sin sesión | 06-ev-login-logout · LOG-03 | `/salas.html` y `/admin.html` → 302 `/login.html`; `/`, `/index.html`, `/login.html` → 200 |
 | Estudiante no ve admin | 06-ev-login-logout · LOG-04 | 403 · texto exacto · sin `<h1>Administración</h1>` |
 | Logout | 06-ev-login-logout · LOG-05 | 204 · cookie borrada · la cookie vieja ya no sirve |
 | Invariante: admin inicial | 06-ev-login-logout · LOG-06 | Un solo admin, el del entorno, hasheado; sin entorno, ninguno |
 | Invariante: falla cerrado | 06-ev-login-logout · LOG-07 | Cookie inventada → 401 / 302 |
+| Invariante: token no guardado tal cual | 06-ev-login-logout · LOG-08 | Después de dos logins, el valor de `sid` no aparece en ningún byte de la base (SQLite + `-wal`/`-journal`) |
 
 ## Notes / human gates
 
-Preguntas abiertas para Joaquín (2026-12-07; se aplicó la lectura más literal y se sigue):
-1. **Choque con 06-ev-filtrar-salas.** "Cualquier página salvo login y registro redirige al login" incluye `/salas.html`;
-   FIL-05 abre `/salas.html` sin sesión, así que con login implementado FIL-05 (pin `ff4a058`) falla. La API
-   (`/api/salas`) no es una página y queda pública. Propuesta: versión nueva de 06-ev-filtrar-salas donde FIL-05 inicia
-   sesión como estudiante antes de abrir la página (cambio de eval aprobada → re-aprobación y pin nuevo).
-2. **APIs.** Solo `/api/me` exige sesión en esta story; `/api/salas` y `/api/registro` quedan públicas (la regla del PRD
-   habla de páginas). ¿Alcanza o querés que `/api/salas` también exija sesión?
-3. **Datos iniciales del PRD (§6: 1 admin y 5 estudiantes).** Por la decisión b los estudiantes no se siembran.
-4. **Admin desde el entorno.** No se valida que `ADMIN_EMAIL` sea `@facultad.example` ni el largo de `ADMIN_PASSWORD`.
-5. **Estudiante en `/admin.html`:** 403 con mensaje (no redirección). El PRD acepta las dos.
-6. **Mail sin distinguir mayúsculas en el login**, coherente con el registro (que guarda en minúsculas). LOG-01 lo prueba.
+Preguntas de la revisión, **resueltas** por Joaquín Guerra (Slack DM 2026-12-07 23:54 CET):
+1. **Choque con 06-ev-filtrar-salas (FIL-05).** Sí a la versión nueva de 06-ev-filtrar-salas: FIL-05 inicia sesión como
+   estudiante antes de abrir `/salas.html`; la página queda protegida, como pide el PRD. Pin nuevo.
+2. **APIs.** `/api/salas` y `/api/registro` quedan públicas, escrito explícito en Reference shapes › APIs y sesión.
+3. **Datos iniciales del PRD §6.** Desvío del piloto, anotado en Preconditions con referencia a la decisión b (0008).
+4. **Admin desde el entorno.** No se validan las variables; anotado en Fuera de alcance.
+5. **Estudiante en `/admin.html`:** 403 con mensaje, OK.
+6. **Mail sin distinguir mayúsculas en el login:** OK.
 
 ## Sources & traceability
 

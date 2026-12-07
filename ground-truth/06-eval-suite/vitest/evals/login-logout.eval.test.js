@@ -1,6 +1,7 @@
 // Evals ejecutables de 03-us-login-logout (CUENTA-2 · Login y logout).
 // Eval del GT: 06-ev-login-logout (ground-truth/06-eval-suite/ev-login-logout.md) · runner: vitest
-// Una prueba por escenario de aceptación (LOG-01 … LOG-05) + invariantes (LOG-06 admin desde el entorno, LOG-07 falla cerrado).
+// Una prueba por escenario de aceptación (LOG-01 … LOG-05) + invariantes (LOG-06 admin desde el entorno, LOG-07 falla cerrado,
+// LOG-08 el token de sesión no se guarda tal cual). LOG-01 además chequea los atributos de la cookie: HttpOnly, SameSite=Lax, Path=/.
 // Caja negra: la app real (`node src/server.js`) con una base nueva por prueba, solo por HTTP (cookies a mano, sin seguir redirecciones).
 // Contrato y textos exactos: "Reference shapes" de 03-us-login-logout. Los mensajes se comparan con igualdad estricta.
 // Datos iniciales (decisión 0008): el admin sale de ADMIN_EMAIL / ADMIN_PASSWORD al arrancar; los estudiantes se crean con POST /api/registro.
@@ -41,6 +42,17 @@ const sid = (r) => {
   const c = r.setCookies.find((x) => /^sid=[^;]+/.test(x) && !/^sid=;/.test(x) && !/max-age=0/i.test(x));
   return c ? c.split(';')[0] : null;
 };
+// Atributos de la cookie de sesión que pide el contrato (Reference shapes › Sesión): HttpOnly, SameSite=Lax, Path=/.
+const atributosSid = (r, quien) => {
+  const c = r.setCookies.find((x) => /^sid=[^;]+/.test(x));
+  expect(c, `${quien}: Set-Cookie sid=…`).toBeTruthy();
+  const attrs = c.split(';').slice(1).map((a) => a.trim());
+  expect(attrs.some((a) => /^HttpOnly$/i.test(a)), `${quien}: cookie sid HttpOnly`).toBe(true);
+  expect(attrs.some((a) => /^SameSite=Lax$/i.test(a)), `${quien}: cookie sid SameSite=Lax`).toBe(true);
+  expect(attrs.some((a) => /^Path=\/$/i.test(a)), `${quien}: cookie sid Path=/`).toBe(true);
+};
+// El valor crudo de la cookie (lo que viaja en `Cookie: sid=<valor>`).
+const valorSid = (cookie) => cookie.slice('sid='.length);
 const registrar = async (u) => {
   const r = await pedir('POST', '/api/registro', { json: { email: u.email, password: u.password } });
   expect(r.status, `precondición: registrar ${u.email}`).toBe(201);
@@ -61,7 +73,7 @@ describe('03-us-login-logout', () => {
     expect(Number.isInteger(e.body.id)).toBe(true);
     const ce = sid(e);
     expect(ce, 'Set-Cookie sid=…').toBeTruthy();
-    expect(e.setCookies.find((x) => x.startsWith('sid=')), 'cookie HttpOnly').toMatch(/;\s*HttpOnly/i);
+    atributosSid(e, 'estudiante');
     expect((await yo(ce)).body).toMatchObject({ email: EST.email, role: 'estudiante' });
     expect((await pedir('GET', '/salas.html', { cookie: ce })).status, 'home del estudiante').toBe(200);
     // Administrador (sembrado desde ADMIN_EMAIL / ADMIN_PASSWORD)
@@ -71,6 +83,7 @@ describe('03-us-login-logout', () => {
     const ca = sid(a);
     expect(ca).toBeTruthy();
     expect(ca, 'cada login abre su propia sesión').not.toBe(ce);
+    atributosSid(a, 'admin');
     expect((await yo(ca)).body).toMatchObject({ email: ADMIN.email, role: 'administrador' });
     const home = await pedir('GET', '/admin.html', { cookie: ca });
     expect(home.status, 'home del admin').toBe(200);
@@ -158,5 +171,27 @@ describe('03-us-login-logout', () => {
     sinSesionApi(await yo(falsa));
     alLogin(await pedir('GET', '/salas.html', { cookie: falsa }), '/salas.html');
     alLogin(await pedir('GET', '/admin.html', { cookie: falsa }), '/admin.html');
+  });
+
+  test('LOG-08 · Invariante: el servidor no guarda el token de sesión tal cual (no aparece en ningún lado de la base)', async () => {
+    await arrancar();
+    await registrar(EST);
+    const tokens = [];
+    for (const [email, password] of [[EST.email, EST.password], [ADMIN.email, ADMIN.password]]) {
+      const c = sid(await login(email, password));
+      expect(c, `login de ${email}`).toBeTruthy();
+      // La sesión está viva en el servidor: algo tuvo que guardar.
+      expect((await yo(c)).status, `/api/me de ${email} con su cookie`).toBe(200);
+      tokens.push(valorSid(c));
+    }
+    // Se para la app y se leen los bytes de la base completa (archivo SQLite + -wal / -journal), solo lectura.
+    const bytes = await app.stopAndReadDb();
+    app = undefined;
+    expect(bytes.includes(Buffer.from(EST.email)), 'precondición: es la base de esta corrida (tiene al estudiante)').toBe(true);
+    for (const t of tokens) {
+      for (const v of new Set([t, decodeURIComponent(t)])) {
+        expect(bytes.includes(Buffer.from(v)), `el valor de sid (${v.length} caracteres) no aparece en la base`).toBe(false);
+      }
+    }
   });
 });
