@@ -1,6 +1,8 @@
 // Arranca la app real (`node src/server.js`, lo mismo que `npm start`) en un puerto libre y con una base
 // SQLite nueva en un directorio temporal. Las evals hablan con ella solo por HTTP; la base se lee (solo
 // lectura) para saber la verdad de los datos (qué salas están activas, qué cuentas existen).
+// `startApp({ env })` agrega variables de entorno a la app (p. ej. ADMIN_EMAIL / ADMIN_PASSWORD de 03-us-login-logout);
+// una variable con valor `undefined` se quita del entorno. Sin argumentos se comporta igual que antes.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -22,13 +24,13 @@ const freePort = () =>
     });
   });
 
-export async function startApp() {
+export async function startApp({ env: extraEnv = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reservas-eval-'));
   const dbFile = path.join(dir, 'app.sqlite');
   const port = await freePort();
   const child = spawn(process.execPath, [path.join(ROOT, 'src', 'server.js')], {
     cwd: ROOT,
-    env: { ...process.env, PORT: String(port), DB_FILE: dbFile },
+    env: Object.fromEntries(Object.entries({ ...process.env, ...extraEnv, PORT: String(port), DB_FILE: dbFile }).filter(([, v]) => v !== undefined)),
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let log = '';
