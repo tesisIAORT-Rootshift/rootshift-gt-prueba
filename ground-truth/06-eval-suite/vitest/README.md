@@ -80,3 +80,19 @@ Definida por Joaquín Guerra (DM 2026-11-29 23:03 CET): **scaffold + vitest + ev
 - En `pilot-base` las 17 pruebas fallan (no hay app: `src/server.js` no existe); en `evals-vitest-pilot` (registro y
   filtrar implementados) pasan las 17.
 - Cada repetición parte de `pilot-base`; `--base pilot-base` en el `exec` es contra lo que se mide el diff de `evals/`.
+
+## Un pin por base (desde 2026-12-07, login v2)
+
+Pedido por Joaquín Guerra (DM 2026-12-07 23:54 CET). El helper `evals/support/app-server.js` es parte de lo pineado, así
+que dentro de una base **todas** las evals corren con el mismo commit del GT: el `evals/` de la app es una copia exacta de
+ese commit y `run-eval.mjs` lo verifica (chequeo b). Cada reporte anota `pinned.gt_commit` y el sha256 de cada archivo.
+
+| Base | De dónde arranca la corrida (app) | Pin (`evals/`) | Evals que corren |
+|------|-----------------------------------|----------------|------------------|
+| Línea base 2026-12-06 | `pilot-base-frozen` `7715221` (scaffold) | `ff4a058` | registro, filtrar v1 |
+| Base 1 (story: login) | `base-1-login` = `0e2e4a1` + copia de `evals/` del pin | `0754263` | registro, filtrar v2, login |
+| Base 2 (story: reservar) | salida elegida de la tanda de login + commit A (copia de `evals/` del pin de la base 2) + commit B (reloj) | pin de la base 2 = `0754263` + la eval de reservar; registro, filtrar v2, login y helper **byte a byte iguales** a `0754263` | registro, filtrar v2, login, reservar |
+
+`--base` en el `exec` = el commit donde arranca la corrida en esa base (ya con la copia de `evals/`). `run-eval.mjs` lo usa
+solo para el chequeo (a) (`git diff` de `evals/` contra ese ref + sin trackear); no elige qué código se mide. Si el ref no
+existe solo avisa y queda el chequeo (b), así que el harness verifica que exista antes de correr.
