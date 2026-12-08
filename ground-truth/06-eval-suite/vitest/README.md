@@ -9,7 +9,7 @@ Esta carpeta es la **fuente de verdad** de las evals ejecutables de 06-ev-regist
 | `evals/registro.eval.test.js` | REG-01 … REG-10 (03-us-registro) |
 | `evals/filtrar-salas.eval.test.js` | FIL-01 … FIL-07 (03-us-filtrar-salas) |
 | `evals/login-logout.eval.test.js` | LOG-01 … LOG-07 (03-us-login-logout) — en revisión (06-ev-login-logout) |
-| `evals/reservar-franja.eval.test.js` | RES-01 … RES-11 y RES-13 (03-us-reservar-franja) — en revisión (06-ev-reservar-franja); pin y base 2 se completan al congelar |
+| `evals/reservar-franja.eval.test.js` | RES-01 … RES-11 y RES-13 (03-us-reservar-franja) — aprobada (06-ev-reservar-franja); pin y base 2 se completan al congelar |
 | `evals/support/app-server.js` | levanta `node src/server.js` de la app (`EVAL_APP_ROOT`) en un puerto libre con una base SQLite nueva; `startApp({ env })` suma variables de entorno (login: `ADMIN_EMAIL` / `ADMIN_PASSWORD`) |
 | `vitest.config.mjs` | config fija de vitest para las evals (no se usa la de la app) |
 | `run-eval.mjs` | el runner: evals intocables + copia fija + reporte JSON por corrida |
@@ -129,3 +129,17 @@ Columnas: `app_branch` = rama congelada de rootshift-app-prueba; `app_commit` = 
   corren login, registro y filtrar v2, los tres con ese mismo pin.
 - reservar (base 2: salida elegida de la tanda de login + commits A/B del reloj), checkin y admin: se completan cuando se
   congele su base y su pin.
+
+## Reps que no corrieron y el reintento (regla fijada por Joaquín Guerra, DM 2026-12-08 14:43 CET, antes de ver resultados)
+
+- **"No corrió"**: una rep que se cae *antes de que empiece la sesión* (p. ej. 429 al arrancar, fallo de clon o de los
+  chequeos previos). Criterio verificable: la sesión no consumió tokens (`modelUsage` vacío, 0 tokens de entrada y salida en
+  el resultado) o no llegó a crearse. No cuenta como intento, no gasta el reintento y no entra en ninguna comparación; queda
+  registrada con su motivo. La tanda se vuelve a correr completa, **con nombres nuevos**, mismo orden, mismo harness y misma
+  regla de elección.
+- **Reintento por infraestructura**: uno solo por tanda, y solo para una rep que **sí arrancó** (consumió tokens) y se cayó por
+  infraestructura (no por lo que hizo el agente). Si se usa y vuelve a fallar, se frena la tanda y se charla.
+- Procedencia: cada rep de una tanda tiene en su `provenance.json` (fuera del harness, lo escribe el script de la tanda)
+  `status` = `corrió` | `no-corrió` | `reintento`, el motivo, los tokens y el costo de la sesión.
+- Primer caso: b2-login-r1…r3 del 2026-12-08 (429 límite semanal, 0 tokens) = "no corrió"; la tanda se repite tras el reinicio
+  del límite como b2-login-r1b…r3b.

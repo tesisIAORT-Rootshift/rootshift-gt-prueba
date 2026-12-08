@@ -216,14 +216,15 @@ describe('03-us-reservar-franja', () => {
     ok(await reservar(e, b.id, D.mar, '11:00', '12:00'), b.id, D.mar, '11:00', '12:00', 'sala B, contigua a la propia');
   });
 
-  test('RES-10 · RN-8 concurrencia: pedidos simultáneos que se pisan → exactamente un 201 y una sola reserva', async () => {
+  test('RES-10 · RN-8 concurrencia: pedidos simultáneos que se pisan → exactamente un 201 y una sola reserva (4 rondas)', async () => {
     await arrancar();
-    const [a, b] = salas().activas;
-    // Todas contienen 10:00–10:30, así que cualquier par se pisa. Dos rondas, en dos salas.
+    const activas = salas().activas;
+    expect(activas.length, 'precondición: al menos 4 salas activas').toBeGreaterThanOrEqual(4);
+    // Todas contienen 10:00–10:30, así que cualquier par se pisa. Cuatro rondas, en cuatro salas.
     const rangos = [['09:00', '10:30'], ['09:30', '11:00'], ['10:00', '11:30'], ['10:00', '10:30'], ['09:30', '10:30'], ['10:00', '12:00'], ['08:30', '10:30'], ['10:00', '11:00']];
     const ests = [];
-    for (let i = 0; i < rangos.length * 2; i += 1) ests.push(await estudiante());
-    for (const [ronda, sala] of [[0, a], [1, b]]) {
+    for (let i = 0; i < rangos.length * 4; i += 1) ests.push(await estudiante());
+    for (const [ronda, sala] of activas.slice(0, 4).entries()) {
       const grupo = ests.slice(ronda * rangos.length, (ronda + 1) * rangos.length);
       const rs = await Promise.all(grupo.map((e, i) => reservar(e, sala.id, D.mar, rangos[i][0], rangos[i][1])));
       const ganadores = rs.map((r, i) => [r, i]).filter(([r]) => r.status === 201);

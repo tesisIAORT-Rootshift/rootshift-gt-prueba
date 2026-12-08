@@ -4,14 +4,16 @@ title: "Reservar una franja — evals ejecutables (vitest)"
 part: 06-eval-suite
 type: eval
 owner: "Joaquín Guerra"
-status: in-review
+status: approved
 confidence: medium
 sources:
   - "spec: 03-us-reservar-franja — escenarios RN-1…RN-8, zona horaria, invariante y contrato (Reference shapes)"
+  - "slack: Joaquín Guerra DM 2026-12-08 14:43 CET — eval aprobada; RN-8 a 4 rondas; reservas terminadas en ocupadas queda en Notes; el pin se congela cuando esté la base 2 real"
   - "slack: Joaquín Guerra DM 2026-12-08 14:21 CET — RES-06 con los dos lados de cada borde, RES-12 afuera (va a los tests del commit B), RES-13 zona horaria con TZ=UTC; mutantes RN-4, RN-8 y zona horaria"
 updated: 2026-12-08
-last_validated: "pending"
-validated_by: "pending"
+approved_on: "2026-12-08T14:43+01:00"
+last_validated: "2026-12-08"
+validated_by: "Joaquín Guerra"
 applies_to: ["reservas-salas"]
 story: 03-us-reservar-franja
 capability: 03-capability-reservar-sala
@@ -20,7 +22,7 @@ tags: ["pilot"]
 runner: vitest
 exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-reservar-franja --file evals/reservar-franja.eval.test.js --base <base-2> --pin <pin de la base 2>"
 essential: "true"
-approval: "pending — base 2 y pin se completan cuando Joaquín apruebe la eval y se congele la base 2"
+approval: "Joaquín Guerra, Slack DM 2026-12-08 14:43 CET — 12 pruebas (RES-10 con 4 rondas); base 2 y pin se completan al congelar la base 2 real"
 ---
 
 # Reservar una franja — evals ejecutables
@@ -45,7 +47,7 @@ base (solo lectura), como en 06-ev-filtrar-salas. Mensajes con igualdad estricta
 | RES-07 | RN-5 | se pisa por un lado, por el otro, adentro y conteniéndola → 409 `sala_ocupada`; misma hora en otra sala → 201 |
 | RES-08 | RN-6 | segunda activa → 201; tercera → 409 `limite_activas`; con el reloj después del fin de la primera, deja de contar → 201; otra vez 2 → 409 |
 | RES-09 | RN-7 | el mismo estudiante en otra sala, se pisa → 409 `superposicion_propia`; contigua a la propia → 201 |
-| RES-10 | RN-8 | 8 estudiantes piden a la vez franjas que se pisan de a pares, dos rondas en dos salas → exactamente un 201 por ronda, el resto 409 `franja_ocupada` o `sala_ocupada` con su texto; `ocupadas` = solo la franja del ganador |
+| RES-10 | RN-8 | 8 estudiantes piden a la vez franjas que se pisan de a pares, cuatro rondas en cuatro salas (Joaquín, 2026-12-08 14:43 CET) → exactamente un 201 por ronda, el resto 409 `franja_ocupada` o `sala_ocupada` con su texto; `ocupadas` = solo la franja del ganador |
 | RES-11 | Acceso y forma | sin sesión → 401 (reservar y disponibilidad); admin → 403 exacto; sala desactivada o inexistente → 404 exacto; 8 formatos inválidos → 400 `bad_request` con el `field` justo; disponibilidad con fecha inválida → 400; domingo sin franjas; nada rechazado quedó ocupado |
 | RES-13 | Zona horaria | lunes 21:30–22:00 → 201 con fecha del lunes en la respuesta y en la disponibilidad (no en la del martes); reloj al sábado 20:45 → sábado 21:00–22:00 → 201, en `ocupadas` del sábado y no del domingo |
 

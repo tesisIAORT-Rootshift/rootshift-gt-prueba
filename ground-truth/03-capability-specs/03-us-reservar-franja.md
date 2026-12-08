@@ -275,7 +275,7 @@ recurrentes y listas de espera (PRD §5), reservar en nombre de otro.
 
 ## Evals
 
-Eval ejecutable: **06-ev-reservar-franja** (en revisión) (vitest, caja negra, `APP_NOW` + `PUT /api/test/clock`, app con `TZ=UTC`).
+Eval ejecutable: **06-ev-reservar-franja** (aprobada 2026-12-08 14:43 CET; pin al congelar la base 2 real) (vitest, caja negra, `APP_NOW` + `PUT /api/test/clock`, app con `TZ=UTC`).
 Ahora = lunes 2026-12-14 09:00 (Montevideo) salvo que la prueba mueva el reloj.
 
 | Scenario | Eval | Pass condition |
@@ -289,7 +289,7 @@ Ahora = lunes 2026-12-14 09:00 (Montevideo) salvo que la prueba mueva el reloj.
 | RN-5 viola | RES-07 | 10:30–11:30 sobre 10:00–11:00 de otro → 409 `sala_ocupada` |
 | RN-6 cumple / viola | RES-08 | segunda activa → 201; tercera → 409 `limite_activas` |
 | RN-7 viola | RES-09 | otra sala, horario que se pisa → 409 `superposicion_propia` |
-| RN-8 concurrencia | RES-10 | 8 pedidos simultáneos de estudiantes distintos, que se pisan de a pares, dos rondas → exactamente un 201, el resto 409 `franja_ocupada` o `sala_ocupada`; lo ocupado es solo la franja del ganador |
+| RN-8 concurrencia | RES-10 | 8 pedidos simultáneos de estudiantes distintos, que se pisan de a pares, cuatro rondas → exactamente un 201, el resto 409 `franja_ocupada` o `sala_ocupada`; lo ocupado es solo la franja del ganador |
 | Acceso y forma | RES-11 | sin sesión 401; admin 403 con texto exacto; sala desactivada 404; formato inválido 400 |
 | Zona horaria | RES-13 | app con `TZ=UTC`: lunes 21:30–22:00 → 201 con fecha del lunes (respuesta y disponibilidad, no el martes); reloj al sábado 20:45 y sábado 21:00–22:00 → 201, en `ocupadas` del sábado y no del domingo |
 
@@ -311,7 +311,7 @@ Decisiones de Joaquín Guerra (Slack DM 2026-12-08 14:21 CET), aplicadas arriba:
 Recomendación (no es requisito y la eval no la mira): para RN-8, volver a chequear la superposición y guardar dentro de una
 misma transacción (`BEGIN IMMEDIATE` … `COMMIT`) o con una restricción en la base, sin un `await` entre el chequeo y el insert.
 
-Para mirar (no cambia el contrato): la eval no consulta `ocupadas` de franjas que ya terminaron, así que no fija si una
+Para mirar (no cambia el contrato; Joaquín 2026-12-08 14:43 CET: queda en Notes, sin exigirlo): la eval no consulta `ocupadas` de franjas que ya terminaron, así que no fija si una
 reserva pasada sigue apareciendo en la disponibilidad de ese día.
 
 ## Sources & traceability
