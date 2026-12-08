@@ -96,3 +96,35 @@ ese commit y `run-eval.mjs` lo verifica (chequeo b). Cada reporte anota `pinned.
 `--base` en el `exec` = el commit donde arranca la corrida en esa base (ya con la copia de `evals/`). `run-eval.mjs` lo usa
 solo para el chequeo (a) (`git diff` de `evals/` contra ese ref + sin trackear); no elige qué código se mide. Si el ref no
 existe solo avisa y queda el chequeo (b), así que el harness verifica que exista antes de correr.
+
+## Tabla por story del experimento (fuente del harness)
+
+Pedida por Joaquín Guerra (DM 2026-12-08 13:37 CET). **Una fila por story**: de qué base arranca cada repetición, con qué
+pin y qué evals se corren después (la primera es la eval de la story; el resto, regresión sobre el `main` de la rep). El
+harness del piloto lee **esta tabla** (entre los marcadores, tal como está commiteada en la rama congelada) según la story,
+verifica todo antes de correr y lo anota en `run-start.json`. No hay otra copia: si cambia algo, cambia acá y se congela de nuevo.
+
+Columnas: `app_branch` = rama congelada de rootshift-app-prueba; `app_commit` = commit exacto que tiene que tener;
+`base_ref` = nombre local que el harness le pone a ese commit en el clon de la rep (es el `--base` del `exec`);
+`pin` = commit del GT del que salen `evals/` (`--pin`); `gt_branch` / `gt_commit` = GT que recibe la sesión
+(`=tabla` = el mismo commit donde está esta tabla). Runner: siempre `run-eval.mjs` de `pilot-evals-v2-frozen` @ `2ef8e14`
+(sha256 `e58cd37a…be03`, byte a byte igual en las ramas de abajo). `por definir` = la story todavía no se puede correr.
+
+<!-- harness:stories:start -->
+| story | evals | app_branch | app_commit | base_ref | pin | gt_branch | gt_commit |
+|-------|-------|------------|------------|----------|-----|-----------|-----------|
+| 03-us-registro | 06-ev-registro=registro | pilot-base-frozen | 7715221b1fec07ade068c8b3f099a2e6ac3789b3 | pilot-base | ff4a058164b238c293048987293a08a051d9c3cf | pilot-evals-v2-frozen | 2ef8e1494bc2fd9fd7febbce233f491f5ed1a8ef |
+| 03-us-filtrar-salas | 06-ev-filtrar-salas=filtrar-salas | pilot-base-frozen | 7715221b1fec07ade068c8b3f099a2e6ac3789b3 | pilot-base | ff4a058164b238c293048987293a08a051d9c3cf | pilot-evals-v2-frozen | 2ef8e1494bc2fd9fd7febbce233f491f5ed1a8ef |
+| 03-us-login-logout | 06-ev-login-logout=login-logout, 06-ev-registro=registro, 06-ev-filtrar-salas=filtrar-salas | base-1-login-frozen | 2e09ed1cbad6d2df3d9cc3668d927f5f012e773b | base-1-login | 07542634206cab7c1a802ff01c581aaae95b1657 | pilot-evals-login-frozen | =tabla |
+| 03-us-reservar-franja | por definir | por definir | por definir | por definir | por definir | por definir | por definir |
+| 03-us-checkin | por definir | por definir | por definir | por definir | por definir | por definir | por definir |
+| 03-us-admin-gestionar-salas | por definir | por definir | por definir | por definir | por definir | por definir | por definir |
+| 03-us-agenda-y-cancelacion-admin | por definir | por definir | por definir | por definir | por definir | por definir | por definir |
+<!-- harness:stories:end -->
+
+- registro y filtrar quedan sobre `pilot-base-frozen` con el pin `ff4a058` (evals v1), igual que la línea base del
+  2026-12-06: filtrar v2 necesita login, así que sobre esa base fallaría siempre.
+- login: `base-1-login-frozen` = base 1 (`0e2e4a1`) + el commit mecánico que copia `evals/` del pin `0754263`; después
+  corren login, registro y filtrar v2, los tres con ese mismo pin.
+- reservar (base 2: salida elegida de la tanda de login + commits A/B del reloj), checkin y admin: se completan cuando se
+  congele su base y su pin.

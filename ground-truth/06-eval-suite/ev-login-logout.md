@@ -4,15 +4,16 @@ title: "Login y logout — evals ejecutables (vitest)"
 part: 06-eval-suite
 type: eval
 owner: "Joaquín Guerra"
-status: in-review
+status: approved
 confidence: high
 sources:
   - "spec: 03-us-login-logout — sus 5 escenarios de aceptación, su invariante y su contrato (Reference shapes; decisión 0008)"
   - "slack: Joaquín Guerra DM 2026-12-07 23:54 CET — contrato aprobado; pide SameSite/Path y token no guardado tal cual en la eval, --base de la base 1 y un solo pin por base"
   - "slack: Joaquín Guerra DM 2026-12-07 22:45 — pide arrancar con el contrato de login sobre la base 1; admin desde el entorno y estudiantes por registro (decisión transversal b)"
 updated: 2026-12-08
-last_validated: "pending"
-validated_by: "pending"
+approved_on: "2026-12-08T13:37+01:00"
+last_validated: "2026-12-08"
+validated_by: "Joaquín Guerra"
 applies_to: ["reservas-salas"]
 story: 03-us-login-logout
 capability: 03-capability-cuenta-acceso
@@ -21,6 +22,7 @@ tags: ["pilot"]
 runner: vitest
 exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-login-logout --file evals/login-logout.eval.test.js --base base-1-login --pin 07542634206cab7c1a802ff01c581aaae95b1657"
 essential: "true"
+approval: "Joaquín Guerra, Slack DM 2026-12-08 13:37 CET — 8 pruebas, pin 0754263, base base-1-login-frozen (2e09ed1)"
 ---
 
 # Login y logout — evals ejecutables
@@ -70,5 +72,6 @@ protegidas, admin inicial desde el entorno). Se apoya en el contrato de 03-us-re
 
 ## Approval
 
-**In review** — contrato aprobado por Joaquín Guerra (Slack DM 2026-12-07 23:54 CET); la eval queda pendiente de su OK
-con los cambios 1 a 3 (SameSite/Path + LOG-08, `--base` de la base 1, un solo pin por base).
+**Approved** por Joaquín Guerra — Slack DM 2026-12-08 13:37 CET: 06-ev-login-logout (8 pruebas), pin `0754263` (congelado), base
+`base-1-login-frozen` (`2e09ed1` = `0e2e4a1` + copia de `evals/` del pin). Revisó la prueba: la base falla por la razón
+correcta, la referencia descartable pasa las tres evals y los cuatro mutantes caen donde tienen que caer.

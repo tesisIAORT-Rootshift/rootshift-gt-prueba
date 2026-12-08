@@ -4,7 +4,7 @@ title: "Filtrar salas activas — evals ejecutables (vitest) · v2"
 part: 06-eval-suite
 type: eval
 owner: "Joaquín Guerra"
-status: in-review
+status: approved
 version: 2
 previous_version: "v1 — pin ff4a058, aprobada 2026-11-29 (FIL-05 abría /salas.html sin sesión); sigue siendo la de la línea base del 2026-12-06"
 confidence: high
@@ -14,10 +14,10 @@ sources:
   - "slack: Joaquín Guerra DM 2026-11-29 — pidió las evals de filtrar salas ejecutables con vitest, para revisar y aprobar antes del piloto"
   - "slack: Joaquín Guerra DM 2026-11-29 23:03 CET — 5 cambios (contrato, datos iniciales, mensajes exactos, evals intocables, reporte JSON) y aprobación condicionada a ellos"
 updated: 2026-12-08
-last_validated: "2026-11-29"
+last_validated: "2026-12-08"
 validated_by: "Joaquín Guerra"
-approved_on: "2026-11-29T23:03+01:00"
-approval: "conditional — Joaquín Guerra, Slack DM 2026-11-29 23:03 CET: approved once the 5 requested changes are applied (contract, fixed seed, exact messages, untouchable evals, JSON report per run); applied and verified 2026-11-29 (decision 0007)"
+approved_on: "2026-12-08T13:37+01:00"
+approval: "v2 aprobada — Joaquín Guerra, Slack DM 2026-12-08 13:37 CET, pin 0754263 (v1: aprobada 2026-11-29, pin ff4a058, sigue siendo la de registro/filtrar sobre pilot-base-frozen)"
 applies_to: ["reservas-salas"]
 story: 03-us-filtrar-salas
 capability: 03-capability-catalogo-salas
@@ -75,6 +75,6 @@ línea base del 2026-12-06.
 
 ## Approval
 
-**v2 in review** — pendiente de Joaquín Guerra (pidió la v2 el 2026-12-07 23:54 CET). FIL-01…04, 06 y 07 no cambian; FIL-05
-gana la sesión de estudiante. La v1 fue **approved** el 2026-11-29 23:03 CET (decisión 0007) y sigue valiendo para la
-línea base.
+**Approved** por Joaquín Guerra — Slack DM 2026-12-08 13:37 CET: 06-ev-filtrar-salas v2, pin `0754263` (congelado), base
+`base-1-login-frozen` (`2e09ed1` = `0e2e4a1` + copia de `evals/` del pin). Revisó la prueba: la base falla por la razón
+correcta, la referencia descartable pasa las tres evals y los cuatro mutantes caen donde tienen que caer.
