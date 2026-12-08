@@ -9,6 +9,7 @@ Esta carpeta es la **fuente de verdad** de las evals ejecutables de 06-ev-regist
 | `evals/registro.eval.test.js` | REG-01 … REG-10 (03-us-registro) |
 | `evals/filtrar-salas.eval.test.js` | FIL-01 … FIL-07 (03-us-filtrar-salas) |
 | `evals/login-logout.eval.test.js` | LOG-01 … LOG-07 (03-us-login-logout) — en revisión (06-ev-login-logout) |
+| `evals/reservar-franja.eval.test.js` | RES-01 … RES-11 y RES-13 (03-us-reservar-franja) — en revisión (06-ev-reservar-franja); pin y base 2 se completan al congelar |
 | `evals/support/app-server.js` | levanta `node src/server.js` de la app (`EVAL_APP_ROOT`) en un puerto libre con una base SQLite nueva; `startApp({ env })` suma variables de entorno (login: `ADMIN_EMAIL` / `ADMIN_PASSWORD`) |
 | `vitest.config.mjs` | config fija de vitest para las evals (no se usa la de la app) |
 | `run-eval.mjs` | el runner: evals intocables + copia fija + reporte JSON por corrida |

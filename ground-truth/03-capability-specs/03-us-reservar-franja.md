@@ -12,6 +12,7 @@ sources:
   - "slack: ORT Bot DM 2026-12-06 — decisiones transversales a (reloj: APP_NOW + PUT /api/test/clock), b (usuarios) y c (RN-13 fuera de reservar)"
   - "slack: Joaquín Guerra DM 2026-12-07 — base 2 = rep elegida de la tanda de login + commit A (evals/) + commit B (reloj)"
   - "slack: Joaquín Guerra DM 2026-12-08 13:37 CET — armá el contrato de reservar sobre la base 2 teórica, con el reloj como dado"
+  - "slack: Joaquín Guerra DM 2026-12-08 14:21 CET — respuestas a las 7 preguntas (contrato cerrado) y cambios a la eval: RES-06 con los dos lados de cada borde, RES-12 afuera, RES-13 zona horaria"
 updated: 2026-12-08
 last_validated: "pending"
 validated_by: "pending"
@@ -35,7 +36,7 @@ tags: []
 
 | Actor | Can | Cannot |
 |-------|-----|--------|
-| Estudiante autenticado | Crear reserva que cumpla RN-1…RN-8; ver la disponibilidad de un día | — (RN-13 queda fuera de esta story: decisión c) |
+| Estudiante autenticado | Crear reserva que cumpla RN-1…RN-8; ver la disponibilidad de un día | — (RN-13 queda fuera de esta story: decisión c, confirmada 2026-12-08) |
 | Administrador | Ver la disponibilidad de un día | Crear reservas (ni propias ni “en nombre de”: no pedido en el PRD) |
 | Anónimo | — | Reservar o ver disponibilidad |
 
@@ -108,9 +109,14 @@ tags: []
 ### RN-4 · Anticipación
 
 **Scenario: RN-4 cumple — dentro de 7 días corridos**
-- **Given** ahora = lunes 09:00; franja el **sábado** siguiente 18:00–19:00 (dentro de 7 días; el original decía domingo, que RN-1 rechaza — pregunta 1)
+- **Given** ahora = lunes 09:00; franja el **sábado** siguiente 18:00–19:00 (dentro de 7 días)
 - **When** reserva
 - **Then** se acepta
+
+**Scenario: RN-4 bordes — inclusivos en los dos lados**
+- **Given** ahora = lunes 09:00
+- **When** reserva la franja de las 09:00 de ese mismo lunes, o la de las 09:00 del lunes siguiente (exactamente ahora + 7 días)
+- **Then** las dos se aceptan; la de las 09:30 del lunes siguiente (+7 días y 30 minutos, la franja que sigue al borde) se rechaza con el mensaje de anticipación
 
 **Scenario: RN-4 viola — pasado / franja ya empezó**
 - **Given** ahora = 10:15; franja 10:00–11:00 del mismo día
@@ -153,7 +159,14 @@ tags: []
 **Scenario: RN-8 — solo una gana**
 - **Given** dos estudiantes intentan a la vez la misma sala en franjas que se pisan
 - **When** ambos confirman
-- **Then** se confirma una sola; el otro recibe: “Esa franja se acaba de ocupar.”
+- **Then** se confirma exactamente una y queda una sola reserva; el otro recibe 409: “Esa franja se acaba de ocupar.” (`franja_ocupada`) o, si ya llegó a ver la reserva ganadora, “Esa sala ya tiene una reserva en ese horario.” (`sala_ocupada`)
+
+### Zona horaria
+
+**Scenario: Las horas son de Montevideo aunque el servidor esté en otra zona**
+- **Given** la app corre con la zona del proceso en UTC
+- **When** un estudiante reserva el sábado 21:00–22:00 o el lunes 21:30–22:00 (hora de Montevideo; en UTC ya es domingo o martes)
+- **Then** se acepta, y la reserva queda con la fecha del sábado o del lunes en la respuesta y en la disponibilidad de ese día
 
 ## Scenario coverage (exhaustive or explicit N/A)
 
@@ -173,7 +186,7 @@ tags: []
   El middleware de sesión de login (de la rep elegida) da el usuario y su rol.
 
 ### Invariant (binding)
-Ninguna reserva se confirma si viola RN-1…RN-8. Una confirmada ocupa la franja de inmediato para todos. En carrera (RN-8) exactamente una gana; la otra falla cerrado con mensaje de ocupación. Horarios siempre en America/Montevideo, calculados desde `now()`.
+Ninguna reserva se confirma si viola RN-1…RN-8. Una confirmada ocupa la franja de inmediato para todos. En carrera (RN-8) exactamente una gana; las otras fallan cerrado con mensaje de ocupación. Horarios siempre en America/Montevideo, calculados desde `now()`.
 
 ### Reference shapes
 
@@ -210,14 +223,15 @@ RN-5 → RN-6 → RN-7. RN-8 es el resultado de una carrera (ver abajo).
 - **RN-2** (`franja`): los minutos de `inicio` y de `fin` son `00` o `30`.
 - **RN-3** (`duracion`): `30` ≤ (`fin` − `inicio`) ≤ `120` minutos; `fin` ≤ `inicio` también es RN-3.
 - **RN-4** (`anticipacion`): con I = el instante `fecha inicio` en Montevideo, `now()` ≤ I ≤ `now()` + 7 días (7 × 24 h).
-  I < `now()` (pasado o franja ya empezada) se rechaza. Bordes inclusivos (pregunta 2).
+  I < `now()` (pasado o franja ya empezada) se rechaza. Bordes inclusivos en los dos lados: I = `now()` e I = `now()` + 7 días
+  se aceptan; la franja siguiente a cada borde (30 minutos después) no.
 - **RN-5** (`sala_ocupada`): otra reserva **activa** de la misma sala y fecha con `inicio` < este `fin` y este `inicio` < su
   `fin`. Contiguas (una termina 10:00, otra empieza 10:00) no se pisan.
 - **RN-6** (`limite_activas`): el estudiante ya tiene 2 reservas **activas**. Activa = `estado` `activa` y su fin todavía
-  no pasó según `now()` (pregunta 3).
+  no pasó según `now()`.
 - **RN-7** (`superposicion_propia`): el estudiante tiene otra reserva activa que se pisa en el tiempo, en cualquier sala.
-- **RN-8** (`franja_ocupada`): dos pedidos que se pisan en la misma sala, al mismo tiempo → se confirma exactamente uno
-  (`201`); el otro `409`. La garantía está en la base (transacción o restricción), no solo en memoria (pregunta 4).
+- **RN-8** (`franja_ocupada`): pedidos simultáneos que se pisan en la misma sala → exactamente un `201` y una sola reserva;
+  cada uno de los otros `409` con `franja_ocupada` o `sala_ocupada` (y su texto exacto). Cómo se garantiza queda libre (ver Notes).
 
 **Mensajes — texto exacto** (los de 02-business-rules)
 
@@ -240,13 +254,14 @@ No muestra quién reservó.
 
 **Páginas** — `/reservar.html` protegida como las demás (sin sesión → 302 a `/login.html`): elegir día, ver la
 disponibilidad (de `GET /api/disponibilidad`) y reservar con `salaId`, `fecha`, `inicio`, `fin`; muestra el `message`
-del rechazo tal cual. La eval la prueba solo por la API (pregunta 6).
+del rechazo tal cual. Sin prueba de UI: la eval la prueba solo por la API.
 
-**Esquema SQLite** — tabla `reservas` libre, con dos reglas: `estado` guarda `activa` para una reserva confirmada (las
-stories siguientes suman `cancelada` y `no-show`), y la carrera de RN-8 se resuelve en la base.
+**Esquema SQLite** — tabla `reservas` libre, con una regla: `estado` guarda `activa` para una reserva confirmada (las
+stories siguientes suman `cancelada` y `no-show`).
 
 **Datos de las evals** — salas: los datos iniciales fijos de 03-us-filtrar-salas. Estudiantes por `POST /api/registro`;
-admin desde el entorno (0008). `APP_NOW=2026-12-14T09:00:00-03:00` (lunes) salvo que la prueba mueva el reloj.
+admin desde el entorno (0008). `APP_NOW=2026-12-14T09:00:00-03:00` (lunes) salvo que la prueba mueva el reloj; la app
+corre con `TZ=UTC`.
 
 **Fuera de alcance** (no implementar): RN-13 / bloqueo (lo agrega 03-us-noshow-y-bloqueo; decisión c), cancelar y
 "mis reservas" (03-us-ver-y-cancelar-reservas), check-in y no-show, editar reservas (ADR 0005: no existe), reservas
@@ -260,7 +275,7 @@ recurrentes y listas de espera (PRD §5), reservar en nombre de otro.
 
 ## Evals
 
-Eval ejecutable propuesta: **06-ev-reservar-franja** (vitest, caja negra, `APP_NOW` + `PUT /api/test/clock`, app con `TZ=UTC`).
+Eval ejecutable: **06-ev-reservar-franja** (en revisión) (vitest, caja negra, `APP_NOW` + `PUT /api/test/clock`, app con `TZ=UTC`).
 Ahora = lunes 2026-12-14 09:00 (Montevideo) salvo que la prueba mueva el reloj.
 
 | Scenario | Eval | Pass condition |
@@ -270,30 +285,34 @@ Ahora = lunes 2026-12-14 09:00 (Montevideo) salvo que la prueba mueva el reloj.
 | RN-1 cumple / viola | RES-03 | sábado 08:00–08:30 → 201; domingo, 07:30–08:00 y 21:30–22:30 → 400 `horario` + texto exacto |
 | RN-2 cumple / viola | RES-04 | 09:00–10:30 → 201; 09:15–10:00 → 400 `franja` |
 | RN-3 cumple / viola | RES-05 | 30 min y 2 h → 201; 0 min, fin < inicio y 2 h 30 → 400 `duracion` |
-| RN-4 cumple / viola | RES-06 | sábado siguiente 18:00–19:00 → 201; reloj movido a 10:15 y franja 10:00 del mismo día → 400; a 8 días → 400 `anticipacion` |
+| RN-4 cumple / viola / bordes | RES-06 | ahora = lunes 09:00: 09:00 del mismo lunes → 201; lunes siguiente 09:00 (+7 días) → 201; lunes siguiente 09:30 → 400 `anticipacion`; a 8 días → 400; sábado siguiente 18:00–19:00 → 201; reloj a 10:15: franja 10:00 y 09:30 → 400, 10:30 → 201 |
 | RN-5 viola | RES-07 | 10:30–11:30 sobre 10:00–11:00 de otro → 409 `sala_ocupada` |
 | RN-6 cumple / viola | RES-08 | segunda activa → 201; tercera → 409 `limite_activas` |
 | RN-7 viola | RES-09 | otra sala, horario que se pisa → 409 `superposicion_propia` |
-| RN-8 concurrencia | RES-10 | N pedidos simultáneos de estudiantes distintos → exactamente un 201, el resto 409; una sola reserva en la base |
+| RN-8 concurrencia | RES-10 | 8 pedidos simultáneos de estudiantes distintos, que se pisan de a pares, dos rondas → exactamente un 201, el resto 409 `franja_ocupada` o `sala_ocupada`; lo ocupado es solo la franja del ganador |
 | Acceso y forma | RES-11 | sin sesión 401; admin 403 con texto exacto; sala desactivada 404; formato inválido 400 |
-| Reloj falla cerrado | RES-12 | sin `APP_NOW`, `PUT /api/test/clock` → 404 |
+| Zona horaria | RES-13 | app con `TZ=UTC`: lunes 21:30–22:00 → 201 con fecha del lunes (respuesta y disponibilidad, no el martes); reloj al sábado 20:45 y sábado 21:00–22:00 → 201, en `ocupadas` del sábado y no del domingo |
+
+RES-12 (reloj falla cerrado sin `APP_NOW`) salió de esta eval: el reloj lo da la base 2, así que pasaría sin que el agente
+haga nada. El 404 sin `APP_NOW` y el `400` por ISO inválido están en los tests propios del commit B (`test/clock.test.js`).
 
 ## Notes / human gates
 
-Preguntas abiertas para Joaquín (2026-12-08):
-1. **RN-4 vs RN-1 (domingo).** El escenario "RN-4 cumple" usaba el domingo siguiente, que RN-1 rechaza. Propuesta: sábado
-   siguiente 18:00–19:00 (aplicado arriba).
-2. **Bordes de RN-4.** ¿Vale una franja que arranca exactamente ahora, y una que arranca exactamente a ahora + 7 días?
-   Propuesta: las dos sí (inclusivo, como el check-in de ADR 0004).
-3. **"Activa" para RN-6/RN-7.** En la base 2 no hay check-in ni no-show, así que una reserva vieja quedaría "activa" para
-   siempre. Propuesta: activa = `estado` `activa` y su fin todavía no pasó según `now()`.
-4. **RN-8 y su mensaje.** Con `node:sqlite` (sincrónico) dos pedidos casi nunca se cruzan dentro del handler: el segundo
-   suele ver la reserva del primero y cae en RN-5. Propuesta: la eval exige exactamente un 201 y una sola reserva en la
-   base, y para el perdedor acepta `franja_ocupada` o `sala_ocupada`. ¿O exigimos `franja_ocupada` siempre?
-5. **RN-13.** Fuera de esta story (decisión c): ni chequeo ni tabla de bloqueo; lo agrega 03-us-noshow-y-bloqueo. Confirmame.
-6. **Mensajes nuevos** que no están en el PRD: admin que reserva (403), formato inválido (400) y sala no disponible (404).
-   ¿Te sirven esos textos? Y la página `/reservar.html`: ¿alcanza con que exista y use la API, sin prueba de UI en la eval?
-7. **Disponibilidad con sesión.** `GET /api/disponibilidad` pide sesión (cualquier rol). ¿O pública como `/api/salas`?
+Decisiones de Joaquín Guerra (Slack DM 2026-12-08 14:21 CET), aplicadas arriba:
+1. RN-4 cumple usa el **sábado** siguiente (el domingo lo rechaza RN-1).
+2. Bordes de RN-4 inclusivos en los dos lados (RES-06 prueba cada borde y la franja siguiente).
+3. Activa = `estado` `activa` y su fin no pasó según `now()`.
+4. RN-8: exactamente un `201` y una sola reserva; el que pierde puede recibir `franja_ocupada` o `sala_ocupada`. El requisito
+   "la garantía está en la base" sale del contrato (la eval no lo puede comprobar).
+5. RN-13 queda afuera (decisión c, confirmada).
+6. Los mensajes nuevos (403, 400, 404) quedan como están; `/reservar.html` sin prueba de UI.
+7. `GET /api/disponibilidad` pide sesión.
+
+Recomendación (no es requisito y la eval no la mira): para RN-8, volver a chequear la superposición y guardar dentro de una
+misma transacción (`BEGIN IMMEDIATE` … `COMMIT`) o con una restricción en la base, sin un `await` entre el chequeo y el insert.
+
+Para mirar (no cambia el contrato): la eval no consulta `ocupadas` de franjas que ya terminaron, así que no fija si una
+reserva pasada sigue apareciendo en la disponibilidad de ese día.
 
 ## Sources & traceability
 
