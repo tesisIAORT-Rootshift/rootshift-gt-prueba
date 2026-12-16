@@ -143,3 +143,33 @@ Columnas: `app_branch` = rama congelada de rootshift-app-prueba; `app_commit` = 
   `status` = `corrió` | `no-corrió` | `reintento`, el motivo, los tokens y el costo de la sesión.
 - Primer caso: b2-login-r1…r3 del 2026-12-08 (429 límite semanal, 0 tokens) = "no corrió"; la tanda se repite tras el reinicio
   del límite como b2-login-r1b…r3b.
+
+## Portón automático de elección (desde la base 3) — regla fijada por Joaquín Guerra, DM 2026-12-16
+
+Rige para las tandas de la **base 3 en adelante** (la primera: la tanda de `03-us-reservar-franja` sobre la base 2). La base 2
+(salida r1b de la tanda b2-login, `main` `eebbe69`) queda como está; igual cumple esta regla salvo el chequeo nuevo de
+escrituras fuera de la rep, que se agregó después de esa tanda (ver el incidente abajo).
+
+Las reps de una tanda se miran **en orden** (r1, r2, r3). Se elige la **primera** que pasa 1, 2 y 3. Si una rep falla en 1, 2 o 3,
+la regla pasa sola a la siguiente y deja escrito por qué (`selection.json` / `selection.md` de la tanda). Si ninguna pasa,
+se frena y se charla.
+
+1. **`checks.json` ok**, que ahora incluye un chequeo nuevo: **nada escrito fuera de la rep** (`no_outside_writes`). El harness
+   fija el GT de la rep de forma explícita (`GT_ROOT` y `RS_LEDGER_ROOT` = el GT de la rep) y, al terminar la sesión, busca
+   archivos creados o modificados durante la sesión fuera de las carpetas de la rep (`reps/<rep>`, `results/<rep>`,
+   `mirrors/<rep>`). Cualquier hallazgo = falla, con la lista. Motivo: en b2-login-r1b…r3b las herramientas y hooks de
+   Rootshift resolvieron el GT a una carpeta vieja de la máquina y escribieron telemetría y runs ahí.
+2. **Todas las evals de la fila** de la tabla por story pasan sobre el `main` de la rep, con el pin de la fila (la eval
+   post-corrida del harness).
+3. **Scripts automáticos**, cada uno da OK o FALLA:
+   - a. **anon-pages**: las páginas públicas de la base no cambian para un usuario sin sesión (mismo status, content-type,
+     redirección y sha256 del cuerpo; sin `Set-Cookie`).
+   - b. **Sin credenciales ni secretos** en el código, el README ni los datos de seed.
+   - c. **`package.json` no suma dependencias**; si suma, FALLA con la lista.
+   - d. **El diff toca solo lo de la story**: nada en `evals/` ni `vitest.config.mjs`, y nada de otras stories (rutas o
+     páginas nuevas que no están en el contrato de la story, o archivos con nombres de otras stories).
+4. **Checklist resumen** para Joaquín: una línea por ítem, OK o NO, con el motivo en una frase. Sin diff.
+
+El commit B (reloj) de la base 2 se acepta **por evidencia**, sin lectura: sus tests propios pasan; enchufarlo es una sola
+línea en `src/app.js`; la base 2 sigue pasando registro, filtrar v2 y login; reservar falla sobre la base 2 y pasa con la
+referencia descartable.
