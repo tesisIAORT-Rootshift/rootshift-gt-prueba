@@ -4,14 +4,16 @@ title: "SALAS-1 · Admin gestiona salas"
 part: "03-capability-specs"
 type: user-story
 owner: "Joaquín Guerra"
-status: in-review
+status: approved
 delivery_status: backlog
 confidence: high
 sources:
   - "prd: /sources/PRD_reservas_salas.md (noviembre 2026) — §4 CAP-2"
+  - "slack: Joaquín Guerra DM 2026-12-17 18:55 UYT — contrato y eval aprobados; reactivar sala desactivada queda explícitamente fuera de alcance (no está en el PRD §4 CAP-2)"
 updated: 2026-12-17
-last_validated: "pending"
-validated_by: "pending"
+approved_on: "2026-12-17T18:55-03:00"
+last_validated: "2026-12-17"
+validated_by: "Joaquín Guerra"
 applies_to: ["reservas-salas"]
 capability: 03-capability-catalogo-salas
 depends_on: ["03-us-login-logout", "03-us-reservar-franja"]
@@ -44,12 +46,16 @@ tags: ["pilot"]
 - Base 3 (`b3-reservar-r1` `a06fd75`): `src/app.js`, `src/db.js`, `src/salas.js`, `src/reservas.js`, `src/pages.js`, `public/admin.html`.
 - Cancelar reservas futuras antes de desactivar es de `03-us-agenda-y-cancelacion-admin` (fuera de alcance aquí).
 
+### Fuera de alcance
+- **Reactivar una sala desactivada:** fuera de alcance (el PRD §4 CAP-2 pide crear, editar y desactivar salas; no pide reactivarlas).
+- Cancelar reservas futuras de una sala antes de desactivarla (`03-us-agenda-y-cancelacion-admin`).
+
 ### Invariant (binding)
 Nombre único (sin distinguir mayúsculas/minúsculas tras `trim()`). Capacidad entera ∈ `[2, 12]`. Equipamiento indicado por booleanos `pizarra` y `pantalla` (cubre pizarra, pantalla, ambos o ninguno). Desactivar con reservas futuras (`estado IN ('activa', 'en_curso')` con `fin > now()`) falla cerrado con `409` e informa la cantidad exacta. Sala desactivada desaparece de `GET /api/salas` y `GET /api/disponibilidad` y no acepta reservas nuevas (`404`).
 
 ### Reference shapes
 
-Contrato **propuesto** (en revisión por Joaquín Guerra) sobre la base 3 (`a06fd75`). Se apoya en los contratos de registro, filtrar salas, login y reservar sin romperlos.
+Contrato **aprobado** por Joaquín Guerra (DM 2026-12-17 18:55 UYT) sobre la base 3 (`a06fd75`). Se apoya en los contratos de registro, filtrar salas, login y reservar sin romperlos.
 
 **Autenticación y autorización (todos los endpoints `/api/admin/salas*`)**
 1. Sin sesión → `401` `{ "error": "unauthenticated", "field": null, "message": "Iniciá sesión para continuar." }`

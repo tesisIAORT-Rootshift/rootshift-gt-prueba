@@ -4,13 +4,15 @@ title: "Admin gestiona salas — evals ejecutables (vitest)"
 part: 06-eval-suite
 type: eval
 owner: "Joaquín Guerra"
-status: in-review
+status: approved
 confidence: high
 sources:
   - "spec: 03-us-admin-gestionar-salas — escenarios CAP-2 y contrato (Reference shapes)"
+  - "slack: Joaquín Guerra DM 2026-12-17 18:55 UYT — aprobada; reactivar sala desactivada explícitamente fuera de alcance (PRD §4 CAP-2)"
 updated: 2026-12-17
-last_validated: "pending"
-validated_by: "pending"
+approved_on: "2026-12-17T18:55-03:00"
+last_validated: "2026-12-17"
+validated_by: "Joaquín Guerra"
 applies_to: ["reservas-salas"]
 story: 03-us-admin-gestionar-salas
 capability: 03-capability-catalogo-salas
@@ -37,6 +39,10 @@ Archivo: `06-eval-suite/vitest/evals/admin-gestionar-salas.eval.test.js`. Caja n
 | ADM-06 | Desactivar sin reservas futuras | Sala sin futuras (incluyendo con reserva ya terminada tras avanzar reloj) → `200 activa: false`; desaparece de `GET /api/salas` y `GET /api/disponibilidad`, sigue en `GET /api/admin/salas`, y `POST /api/reservas` da `404` |
 | ADM-07 | Permisos | Sin sesión → `401` en todos los endpoints y `302 /login.html` en `/admin.html`; estudiante → `403` en todos los endpoints y `403` en `/admin.html` |
 | ADM-08 | Listado admin completo | `GET /api/admin/salas` devuelve todas las salas (activas e inactivas del seed) ordenadas por `nombre` con forma exacta |
+
+## Fuera de alcance
+
+- **Reactivar una sala desactivada:** no forma parte del PRD (§4 CAP-2 solo pide crear, editar y desactivar salas) y queda explícitamente fuera de alcance de esta story y de esta eval.
 
 ## Pass condition
 

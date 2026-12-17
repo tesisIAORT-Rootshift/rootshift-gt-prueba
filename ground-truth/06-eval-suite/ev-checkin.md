@@ -4,13 +4,15 @@ title: "Hacer check-in — evals ejecutables (vitest)"
 part: 06-eval-suite
 type: eval
 owner: "Joaquín Guerra"
-status: in-review
+status: approved
 confidence: high
 sources:
   - "spec: 03-us-checkin — escenarios RN-11, decisión 0004 (borde +15 inclusivo) y contrato (Reference shapes)"
+  - "slack: Joaquín Guerra DM 2026-12-17 18:55 UYT — aprobada con CHK-09 (en_curso cuenta para RN-6) y CHK-10 (en_curso cuenta para RN-7)"
 updated: 2026-12-17
-last_validated: "pending"
-validated_by: "pending"
+approved_on: "2026-12-17T18:55-03:00"
+last_validated: "2026-12-17"
+validated_by: "Joaquín Guerra"
 applies_to: ["reservas-salas"]
 story: 03-us-checkin
 capability: 03-capability-checkin-noshow
@@ -37,7 +39,9 @@ Archivo: `06-eval-suite/vitest/evals/checkin.eval.test.js`. Caja negra sobre `no
 | CHK-06 | Permisos y reserva ajena | Otro estudiante → `403` (y dueño luego sí puede); admin → `403`; sin sesión → `401` |
 | CHK-07 | ID inexistente e inválido | ID `999999` → `404 reserva_not_found`; `abc`, `0`, `-5` → `400 bad_request` `field: "id"` |
 | CHK-08 | Zona horaria (`TZ=UTC`) | Reserva lunes 21:30–22:00 (martes 00:30 UTC): reloj 21:20:00-03:00 → `200`; 21:19:59-03:00 y 21:45:01-03:00 → `409 fuera_de_ventana` |
+| CHK-09 | `en_curso` cuenta para RN-6 | Con 1 reserva `en_curso` y 1 `activa`, intentar una 3.ª reserva → `409 limite_activas` (mensaje exacto) |
+| CHK-10 | `en_curso` cuenta para RN-7 | Con 1 reserva `en_curso` (14:00–15:00), intentar otra sala superpuesta (14:30–15:30) → `409 superposicion_propia` (mensaje exacto) |
 
 ## Pass condition
 
-Exit 0: las 8 pruebas pasan contra la copia fija del GT sin tocar `evals/`.
+Exit 0: las 10 pruebas pasan contra la copia fija del GT sin tocar `evals/`.

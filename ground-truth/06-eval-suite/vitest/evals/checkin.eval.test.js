@@ -1,6 +1,6 @@
 // Evals ejecutables de 03-us-checkin (CHECKIN-1 · Hacer check-in).
 // Eval del GT: 06-ev-checkin (ground-truth/06-eval-suite/ev-checkin.md) · runner: vitest
-// Una prueba por escenario/regla: CHK-01 … CHK-08. Caja negra: app real (node src/server.js), base SQLite nueva por prueba,
+// Una prueba por escenario/regla: CHK-01 … CHK-10. Caja negra: app real (node src/server.js), base SQLite nueva por prueba,
 // solo por HTTP, con TZ=UTC, APP_NOW y PUT /api/test/clock. Mensajes con igualdad estricta.
 import { describe, test, expect, afterEach } from 'vitest';
 import { startApp } from './support/app-server.js';
@@ -14,6 +14,8 @@ const MSG = Object.freeze({
   yaRealizado: 'Ya hiciste check-in en esta reserva.',
   noActiva: 'Esta reserva no está activa.',
   ventana: 'El check-in solo se puede hacer entre 10 minutos antes y 15 minutos después del inicio.',
+  limiteActivas: 'Podés tener como máximo 2 reservas activas.',
+  superposicionPropia: 'Ya tenés otra reserva que se pisa con ese horario.',
 });
 
 const ADMIN = Object.freeze({ email: 'bedelia@facultad.example', password: 'bedelia-piloto-1' });
@@ -257,5 +259,52 @@ describe('03-us-checkin', () => {
     const tarde = await checkin(r2.id, e2.cookie);
     expect(tarde.status).toBe(409);
     expect(tarde.body.error).toBe('fuera_de_ventana');
+  });
+
+  test('CHK-09 · Reserva en_curso cuenta como activa para RN-6 (1 en_curso + 1 activa → 3.ª da 409 limite_activas)', async () => {
+    await arrancar();
+    const [s1, s2] = salasActivas();
+    const e1 = await estudiante();
+    const r1 = await reservar(e1.cookie, s1.id, MAR, '14:00', '15:00');
+    await reservar(e1.cookie, s2.id, MAR, '16:00', '17:00');
+
+    await reloj('2026-12-15T14:00:00-03:00');
+    const chk = await checkin(r1.id, e1.cookie);
+    expect(chk.status).toBe(200);
+    expect(chk.body.estado).toBe('en_curso');
+
+    const tercera = await pedir('POST', '/api/reservas', {
+      cookie: e1.cookie,
+      json: { salaId: s1.id, fecha: MAR, inicio: '18:00', fin: '19:00' },
+    });
+    expect(tercera.status).toBe(409);
+    expect(tercera.body).toEqual({
+      error: 'limite_activas',
+      field: null,
+      message: MSG.limiteActivas,
+    });
+  });
+
+  test('CHK-10 · Reserva en_curso cuenta como activa para RN-7 (superposición propia en otra sala → 409 superposicion_propia)', async () => {
+    await arrancar();
+    const [s1, s2] = salasActivas();
+    const e1 = await estudiante();
+    const r1 = await reservar(e1.cookie, s1.id, MAR, '14:00', '15:00');
+
+    await reloj('2026-12-15T13:55:00-03:00');
+    const chk = await checkin(r1.id, e1.cookie);
+    expect(chk.status).toBe(200);
+    expect(chk.body.estado).toBe('en_curso');
+
+    const solapa = await pedir('POST', '/api/reservas', {
+      cookie: e1.cookie,
+      json: { salaId: s2.id, fecha: MAR, inicio: '14:30', fin: '15:30' },
+    });
+    expect(solapa.status).toBe(409);
+    expect(solapa.body).toEqual({
+      error: 'superposicion_propia',
+      field: null,
+      message: MSG.superposicionPropia,
+    });
   });
 });

@@ -4,15 +4,17 @@ title: "CHECKIN-1 · Hacer check-in"
 part: "03-capability-specs"
 type: user-story
 owner: "Joaquín Guerra"
-status: in-review
+status: approved
 delivery_status: backlog
 confidence: high
 sources:
   - "prd: /sources/PRD_reservas_salas.md (noviembre 2026) — §4 CAP-6 RN-11"
   - "decision: 0004-checkin-borde-inclusivo (Joaquín Guerra, 2026-11-06)"
+  - "slack: Joaquín Guerra DM 2026-12-17 18:55 UYT — contrato y eval aprobados con ajuste: en_curso cuenta como activa para RN-6 y RN-7 (CHK-09 / CHK-10)"
 updated: 2026-12-17
-last_validated: "pending"
-validated_by: "pending"
+approved_on: "2026-12-17T18:55-03:00"
+last_validated: "2026-12-17"
+validated_by: "Joaquín Guerra"
 applies_to: ["reservas-salas"]
 capability: 03-capability-checkin-noshow
 depends_on: ["03-us-reservar-franja"]
@@ -61,6 +63,14 @@ tags: ["pilot"]
 - **When** el dueño intenta hacer check-in otra vez
 - **Then** se rechaza (`409`, `error: "checkin_ya_realizado"`)
 
+**Scenario: Reserva `en_curso` cuenta como activa para RN-6 y RN-7**
+- **Given** estudiante con 1 reserva `en_curso` (con `fin > now()`) y 1 reserva `activa`
+- **When** intenta reservar una 3.ª franja
+- **Then** se rechaza (`409`, `error: "limite_activas"`) porque la reserva `en_curso` cuenta para el límite de 2 activas (RN-6)
+- **Given** estudiante con 1 reserva `en_curso` de 14:00 a 15:00 (con `fin > now()`)
+- **When** intenta reservar otra sala en una franja que se superpone (p. ej. 14:30 a 15:30)
+- **Then** se rechaza (`409`, `error: "superposicion_propia"`) porque la reserva `en_curso` cuenta para superposición propia (RN-7)
+
 **Scenario: Reserva ajena o rol incorrecto**
 - **Given** reserva de otro estudiante, o sesión de admin, o sin sesión
 - **When** intenta check-in
@@ -74,11 +84,11 @@ tags: ["pilot"]
 - No-show automático, liberación de franjas y bloqueo por 3 no-shows son de `03-us-noshow-y-bloqueo` (fuera de alcance aquí).
 
 ### Invariant (binding)
-Check-in solo del estudiante dueño, solo sobre una reserva en estado `activa` y solo dentro de `[inicio − 10 min, inicio + 15 min]` en `America/Montevideo` (bordes inclusivos al segundo). Éxito ⇒ `estado = "en_curso"`. Una reserva `en_curso` **sigue ocupando la sala** en `GET /api/disponibilidad`, sigue bloqueando solapamientos en `POST /api/reservas` (y trigger de SQLite) y sigue contando como activa para RN-6/RN-7 mientras `fin > now()`.
+Check-in solo del estudiante dueño, solo sobre una reserva en estado `activa` y solo dentro de `[inicio − 10 min, inicio + 15 min]` en `America/Montevideo` (bordes inclusivos al segundo). Éxito ⇒ `estado = "en_curso"`. Una reserva `en_curso` **sigue ocupando la sala** en `GET /api/disponibilidad`, sigue bloqueando solapamientos en `POST /api/reservas` (RN-5 y trigger de SQLite), sigue contando como activa para **RN-6** (límite de 2 reservas activas → `409 limite_activas`) y **RN-7** (superposición propia → `409 superposicion_propia`), y sigue bloqueando la desactivación de la sala mientras `fin > now()`.
 
 ### Reference shapes
 
-Contrato **propuesto** (en revisión por Joaquín Guerra) sobre la base 3 (`a06fd75`). Se apoya en los contratos de registro, filtrar salas, login y reservar sin romperlos.
+Contrato **aprobado** por Joaquín Guerra (DM 2026-12-17 18:55 UYT) sobre la base 3 (`a06fd75`). Se apoya en los contratos de registro, filtrar salas, login y reservar sin romperlos.
 
 **Endpoint**
 - `POST /api/reservas/:id/checkin` (sin cuerpo obligatorio)
@@ -95,8 +105,11 @@ Contrato **propuesto** (en revisión por Joaquín Guerra) sobre la base 3 (`a06f
 9. Éxito → actualiza `estado = 'en_curso'` y devuelve `200` con exactamente:
    `{ "id": <int>, "salaId": <int>, "fecha": "YYYY-MM-DD", "inicio": "HH:MM", "fin": "HH:MM", "estado": "en_curso" }`
 
-**Ocupación de reservas `en_curso`**
-- `GET /api/disponibilidad`, `POST /api/reservas` (RN-5, RN-6, RN-7) y el trigger `reservas_sin_superposicion` consideran ocupantes a las reservas con `estado IN ('activa', 'en_curso')`.
+**Ocupación y conteo de reservas `en_curso`**
+- Una reserva `en_curso` (con `fin > now()`) cuenta exactamente igual que una `activa` para:
+  - ocupación de sala en `GET /api/disponibilidad`, `POST /api/reservas` (RN-5) y el trigger `reservas_sin_superposicion` (`estado IN ('activa', 'en_curso')`);
+  - **RN-6** (límite de 2 reservas activas → `409 limite_activas`) y **RN-7** (superposición propia → `409 superposicion_propia`) en `POST /api/reservas`;
+  - bloqueo de desactivación de sala en `POST /api/admin/salas/:id/desactivar`.
 
 **Páginas**
 - Las páginas públicas (`/`, `/index.html`, `/login.html`) no cambian para usuarios sin sesión.
