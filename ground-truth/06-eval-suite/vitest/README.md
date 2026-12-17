@@ -147,8 +147,9 @@ Columnas: `app_branch` = rama congelada de rootshift-app-prueba; `app_commit` = 
 ## Portón automático de elección (desde la base 3) — regla fijada por Joaquín Guerra, DM 2026-12-16
 
 Rige para las tandas de la **base 3 en adelante** (la primera: la tanda de `03-us-reservar-franja` sobre la base 2). La base 2
-(salida r1b de la tanda b2-login, `main` `eebbe69`) queda como está; igual cumple esta regla salvo el chequeo nuevo de
-escrituras fuera de la rep, que se agregó después de esa tanda (ver el incidente abajo).
+(salida r1b de la tanda b2-login, `main` `eebbe69`) queda como está; igual cumple esta regla salvo el ítem 1 (chequeo nuevo
+de escrituras fuera de la rep, NO por el incidente conocido en la carpeta GT vieja de la máquina). Joaquín Guerra confirmó el
+2026-12-17 que la base 2 queda como estaba acordado bajo la regla anterior.
 
 Las reps de una tanda se miran **en orden** (r1, r2, r3). Se elige la **primera** que pasa 1, 2 y 3. Si una rep falla en 1, 2 o 3,
 la regla pasa sola a la siguiente y deja escrito por qué (`selection.json` / `selection.md` de la tanda). Si ninguna pasa,
@@ -173,3 +174,13 @@ se frena y se charla.
 El commit B (reloj) de la base 2 se acepta **por evidencia**, sin lectura: sus tests propios pasan; enchufarlo es una sola
 línea en `src/app.js`; la base 2 sigue pasando registro, filtrar v2 y login; reservar falla sobre la base 2 y pasa con la
 referencia descartable.
+
+## Cambios a una eval: re-prueba obligatoria antes de pedir aprobación (regla fijada por Joaquín Guerra, DM 2026-12-17)
+
+Cualquier cambio a una eval, por chico que sea, tiene que volver a probarse **antes** de pedir aprobación:
+
+1. **Contra su base** (tiene que fallar).
+2. **Contra la referencia** (tiene que pasar).
+3. **Contra los mutantes** (tienen que seguir cayendo donde corresponde).
+
+Esos resultados se incluyen en el mismo mensaje en el que se pide el OK.
