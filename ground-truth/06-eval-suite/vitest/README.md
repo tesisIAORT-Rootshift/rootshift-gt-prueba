@@ -9,7 +9,7 @@ Esta carpeta es la **fuente de verdad** de las evals ejecutables de 06-ev-regist
 | `evals/registro.eval.test.js` | REG-01 … REG-10 (03-us-registro) |
 | `evals/filtrar-salas.eval.test.js` | FIL-01 … FIL-07 (03-us-filtrar-salas) |
 | `evals/login-logout.eval.test.js` | LOG-01 … LOG-07 (03-us-login-logout) — en revisión (06-ev-login-logout) |
-| `evals/reservar-franja.eval.test.js` | RES-01 … RES-11 y RES-13 (03-us-reservar-franja) — aprobada (06-ev-reservar-franja); pin y base 2 se completan al congelar |
+| `evals/reservar-franja.eval.test.js` | RES-01 … RES-11 y RES-13 (03-us-reservar-franja) — aprobada (06-ev-reservar-franja, pin `654ddf6`, base `base-2-reservar-frozen` `bee2e53`) |
 | `evals/support/app-server.js` | levanta `node src/server.js` de la app (`EVAL_APP_ROOT`) en un puerto libre con una base SQLite nueva; `startApp({ env })` suma variables de entorno (login: `ADMIN_EMAIL` / `ADMIN_PASSWORD`) |
 | `vitest.config.mjs` | config fija de vitest para las evals (no se usa la de la app) |
 | `run-eval.mjs` | el runner: evals intocables + copia fija + reporte JSON por corrida |
@@ -92,7 +92,7 @@ ese commit y `run-eval.mjs` lo verifica (chequeo b). Cada reporte anota `pinned.
 |------|-----------------------------------|----------------|------------------|
 | Línea base 2026-12-06 | `pilot-base-frozen` `7715221` (scaffold) | `ff4a058` | registro, filtrar v1 |
 | Base 1 (story: login) | `base-1-login` = `0e2e4a1` + copia de `evals/` del pin | `0754263` | registro, filtrar v2, login |
-| Base 2 (story: reservar) | salida elegida de la tanda de login + commit A (copia de `evals/` del pin de la base 2) + commit B (reloj) | pin de la base 2 = `0754263` + la eval de reservar; registro, filtrar v2, login y helper **byte a byte iguales** a `0754263` | registro, filtrar v2, login, reservar |
+| Base 2 (story: reservar) | `base-2-reservar-frozen` `bee2e53` (`eebbe69` + commit A `191fb20` + commit B `bee2e53`) | `654ddf6` (`0754263` + `reservar-franja.eval.test.js`; resto **byte a byte igual** a `0754263`) | registro, filtrar v2, login, reservar |
 
 `--base` en el `exec` = el commit donde arranca la corrida en esa base (ya con la copia de `evals/`). `run-eval.mjs` lo usa
 solo para el chequeo (a) (`git diff` de `evals/` contra ese ref + sin trackear); no elige qué código se mide. Si el ref no
@@ -117,7 +117,7 @@ Columnas: `app_branch` = rama congelada de rootshift-app-prueba; `app_commit` = 
 | 03-us-registro | 06-ev-registro=registro | pilot-base-frozen | 7715221b1fec07ade068c8b3f099a2e6ac3789b3 | pilot-base | ff4a058164b238c293048987293a08a051d9c3cf | pilot-evals-v2-frozen | 2ef8e1494bc2fd9fd7febbce233f491f5ed1a8ef |
 | 03-us-filtrar-salas | 06-ev-filtrar-salas=filtrar-salas | pilot-base-frozen | 7715221b1fec07ade068c8b3f099a2e6ac3789b3 | pilot-base | ff4a058164b238c293048987293a08a051d9c3cf | pilot-evals-v2-frozen | 2ef8e1494bc2fd9fd7febbce233f491f5ed1a8ef |
 | 03-us-login-logout | 06-ev-login-logout=login-logout, 06-ev-registro=registro, 06-ev-filtrar-salas=filtrar-salas | base-1-login-frozen | 2e09ed1cbad6d2df3d9cc3668d927f5f012e773b | base-1-login | 07542634206cab7c1a802ff01c581aaae95b1657 | pilot-evals-login-frozen | =tabla |
-| 03-us-reservar-franja | por definir | por definir | por definir | por definir | por definir | por definir | por definir |
+| 03-us-reservar-franja | 06-ev-reservar-franja=reservar-franja, 06-ev-login-logout=login-logout, 06-ev-registro=registro, 06-ev-filtrar-salas=filtrar-salas | base-2-reservar-frozen | bee2e5303ea5905849db51d05873d8020eae0dff | base-2-reservar | 654ddf6d30cce1271884d99264ffb8dbfd5ce585 | pilot-evals-reservar-frozen | =tabla |
 | 03-us-checkin | por definir | por definir | por definir | por definir | por definir | por definir | por definir |
 | 03-us-admin-gestionar-salas | por definir | por definir | por definir | por definir | por definir | por definir | por definir |
 | 03-us-agenda-y-cancelacion-admin | por definir | por definir | por definir | por definir | por definir | por definir | por definir |

@@ -8,9 +8,10 @@ status: approved
 confidence: medium
 sources:
   - "spec: 03-us-reservar-franja — escenarios RN-1…RN-8, zona horaria, invariante y contrato (Reference shapes)"
+  - "slack: Joaquín Guerra DM 2026-12-17 15:37 UYT — aprobado cambio RES-10 (una app nueva por ronda por límite de registro 20/min); congelados pin 654ddf6 y base-2-reservar-frozen bee2e53"
   - "slack: Joaquín Guerra DM 2026-12-08 14:43 CET — eval aprobada; RN-8 a 4 rondas; reservas terminadas en ocupadas queda en Notes; el pin se congela cuando esté la base 2 real"
   - "slack: Joaquín Guerra DM 2026-12-08 14:21 CET — RES-06 con los dos lados de cada borde, RES-12 afuera (va a los tests del commit B), RES-13 zona horaria con TZ=UTC; mutantes RN-4, RN-8 y zona horaria"
-updated: 2026-12-08
+updated: 2026-12-17
 approved_on: "2026-12-08T14:43+01:00"
 last_validated: "2026-12-08"
 validated_by: "Joaquín Guerra"
@@ -20,9 +21,9 @@ capability: 03-capability-reservar-sala
 related: ["03-us-reservar-franja", "03-us-login-logout", "07-decision-0001-timezone-montevideo", "0007-evals-piloto-contrato-y-ejecucion", "0008-login-sesion-y-admin-inicial"]
 tags: ["pilot"]
 runner: vitest
-exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-reservar-franja --file evals/reservar-franja.eval.test.js --base <base-2> --pin <pin de la base 2>"
+exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-reservar-franja --file evals/reservar-franja.eval.test.js --base base-2-reservar --pin 654ddf6d30cce1271884d99264ffb8dbfd5ce585"
 essential: "true"
-approval: "Joaquín Guerra, Slack DM 2026-12-08 14:43 CET — 12 pruebas (RES-10 con 4 rondas); base 2 y pin se completan al congelar la base 2 real"
+approval: "Joaquín Guerra, Slack DM 2026-12-08 14:43 CET y 2026-12-17 15:37 UYT — 12 pruebas (RES-10 con 4 rondas, una app nueva por ronda); pin 654ddf6, base base-2-reservar-frozen bee2e53"
 ---
 
 # Reservar una franja — evals ejecutables
