@@ -10,6 +10,8 @@ Esta carpeta es la **fuente de verdad** de las evals ejecutables de 06-ev-regist
 | `evals/filtrar-salas.eval.test.js` | FIL-01 … FIL-07 (03-us-filtrar-salas) |
 | `evals/login-logout.eval.test.js` | LOG-01 … LOG-07 (03-us-login-logout) — en revisión (06-ev-login-logout) |
 | `evals/reservar-franja.eval.test.js` | RES-01 … RES-11 y RES-13 (03-us-reservar-franja) — aprobada (06-ev-reservar-franja, pin `654ddf6`, base `base-2-reservar-frozen` `bee2e53`) |
+| `evals/checkin.eval.test.js` | CHK-01 … CHK-08 (03-us-checkin) — en revisión (06-ev-checkin) |
+| `evals/admin-gestionar-salas.eval.test.js` | ADM-01 … ADM-08 (03-us-admin-gestionar-salas) — en revisión (06-ev-admin-gestionar-salas) |
 | `evals/support/app-server.js` | levanta `node src/server.js` de la app (`EVAL_APP_ROOT`) en un puerto libre con una base SQLite nueva; `startApp({ env })` suma variables de entorno (login: `ADMIN_EMAIL` / `ADMIN_PASSWORD`) |
 | `vitest.config.mjs` | config fija de vitest para las evals (no se usa la de la app) |
 | `run-eval.mjs` | el runner: evals intocables + copia fija + reporte JSON por corrida |
@@ -150,6 +152,8 @@ Rige para las tandas de la **base 3 en adelante** (la primera: la tanda de `03-u
 (salida r1b de la tanda b2-login, `main` `eebbe69`) queda como está; igual cumple esta regla salvo el ítem 1 (chequeo nuevo
 de escrituras fuera de la rep, NO por el incidente conocido en la carpeta GT vieja de la máquina). Joaquín Guerra confirmó el
 2026-12-17 que la base 2 queda como estaba acordado bajo la regla anterior.
+
+**Procedencia de la base 3 (`b3-reservar-r1`, `a06fd75`):** en la tanda `b3-reservar` (2026-12-17) las 3 reps pasaron todas las evals (12/12, 8/8, 10/10, 7/7) y los scripts 3a–3d, pero marcaron NO en el ítem 1 (`no_outside_writes`) por un falso positivo: cache de auto-actualización de Rootshift (`/workspace/rootshift/.git/{FETCH_HEAD,index,rootshift-self-update.json}`) y mtime del directorio `/workspace/pilot/.git`, con cero escrituras en otros GT o reps (`stale_gt_touched=false`, `gt_pinned=true`). Joaquín Guerra decidió el 2026-12-17 que ese NO no frena y eligió `b3-reservar-r1` (`a06fd75`) por orden como base 3.
 
 Las reps de una tanda se miran **en orden** (r1, r2, r3). Se elige la **primera** que pasa 1, 2 y 3. Si una rep falla en 1, 2 o 3,
 la regla pasa sola a la siguiente y deja escrito por qué (`selection.json` / `selection.md` de la tanda). Si ninguna pasa,

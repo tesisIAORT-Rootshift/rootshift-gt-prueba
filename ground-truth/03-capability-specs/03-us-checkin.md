@@ -4,105 +4,105 @@ title: "CHECKIN-1 · Hacer check-in"
 part: "03-capability-specs"
 type: user-story
 owner: "Joaquín Guerra"
-status: draft
+status: in-review
 delivery_status: backlog
 confidence: high
 sources:
   - "prd: /sources/PRD_reservas_salas.md (noviembre 2026) — §4 CAP-6 RN-11"
-updated: 2026-11-06
+  - "decision: 0004-checkin-borde-inclusivo (Joaquín Guerra, 2026-11-06)"
+updated: 2026-12-17
 last_validated: "pending"
 validated_by: "pending"
 applies_to: ["reservas-salas"]
 capability: 03-capability-checkin-noshow
 depends_on: ["03-us-reservar-franja"]
-related: ["02-business-rules"]
-tags: []
+related: ["02-business-rules", "0004-checkin-borde-inclusivo"]
+tags: ["pilot"]
 ---
 
 # User story: Hacer check-in
 
 **As a** `estudiante` **I want** `hacer check-in desde la web en la ventana permitida` **so that** `confirmo que estoy usando la sala y evito el no-show`.
 
-**Demonstrates:** Check-in OK entre −10 min y +15 min del inicio; fuera de ventana se rechaza; tras check-in la reserva pasa a “en curso”.
+**Demonstrates:** Check-in OK entre −10 min y +15 min del inicio (ambos bordes inclusivos, decisión 0004); fuera de ventana se rechaza; tras check-in la reserva pasa a `en_curso` y sigue ocupando la sala.
 
 ## Actors & permissions
 
 | Actor | Can | Cannot |
 |-------|-----|--------|
-| Estudiante dueño | Check-in de su reserva en ventana RN-11 | Check-in de reservas ajenas; fuera de ventana |
-| Administrador | — (no hace check-in por el estudiante en el PRD) | — |
+| Estudiante dueño | Check-in de su propia reserva activa en ventana RN-11 | Check-in de reservas ajenas; fuera de ventana; repetir check-in |
+| Administrador | — (no hace check-in por el estudiante) | Hacer check-in |
+| Sin sesión | — | Hacer check-in |
 
 ## Preconditions
 
-- Reserva del estudiante en estado activa (inicio próximo o reciente dentro de ventana).[^1]
-- Reloj en America/Montevideo; tests con reloj simulado.
+- Reserva del estudiante en estado `activa`.
+- Reloj en `America/Montevideo` (`-03:00` todo el año) leído únicamente vía `src/clock.js` `now()`.
 
 ## Acceptance criteria — scenarios (Given / When / Then)
 
 **Scenario: Check-in a tiempo (RN-11 cumple)**
-- **Given** reserva que inicia a las 14:00; ahora = 13:55 (dentro de −10…+15)
-- **When** el estudiante hace check-in
-- **Then** la reserva pasa a “en curso”
+- **Given** reserva activa de 14:00 a 15:00; ahora = 13:55
+- **When** el estudiante dueño hace check-in
+- **Then** responde `200` con `estado: "en_curso"`; la franja sigue ocupada en disponibilidad y bloquea solapamientos
 
-**Scenario: Check-in justo al borde +15**
-- **Given** inicio 14:00; ahora = 14:15
-- **When** hace check-in
-- **Then** se acepta (límite inclusivo de la ventana; si el PRD se interpreta distinto, ver OQ-3)
+**Scenario: Bordes inclusivos −10 min y +15 min (RN-11 y decisión 0004)**
+- **Given** reserva activa que inicia a las 14:00:00 (Montevideo)
+- **When** ahora = 13:50:00 o ahora = 14:15:00
+- **Then** se acepta (`200`, `estado: "en_curso"`)
 
-**Scenario: Check-in demasiado pronto (RN-11 viola)**
-- **Given** inicio 14:00; ahora = 13:45
+**Scenario: Fuera de ventana (antes de −10 min o después de +15 min)**
+- **Given** reserva activa que inicia a las 14:00:00 (Montevideo)
+- **When** ahora = 13:49:59, 14:15:01 o 14:16:00
+- **Then** se rechaza (`409`, `error: "fuera_de_ventana"`) con: `"El check-in solo se puede hacer entre 10 minutos antes y 15 minutos después del inicio."`
+
+**Scenario: Check-in repetido**
+- **Given** reserva que ya está en `en_curso`
+- **When** el dueño intenta hacer check-in otra vez
+- **Then** se rechaza (`409`, `error: "checkin_ya_realizado"`)
+
+**Scenario: Reserva ajena o rol incorrecto**
+- **Given** reserva de otro estudiante, o sesión de admin, o sin sesión
 - **When** intenta check-in
-- **Then** se rechaza: “El check-in solo se puede hacer entre 10 minutos antes y 15 minutos después del inicio.”
-
-**Scenario: Check-in demasiado tarde (RN-11 viola)**
-- **Given** inicio 14:00; ahora = 14:16 y aún no es no-show procesado / o ya marcado
-- **When** intenta check-in
-- **Then** se rechaza con el mismo mensaje de ventana (o la reserva ya es no-show — ver story CHECKIN-2)
-
-**Scenario: No puede check-in ajeno**
-- **Given** reserva de otro estudiante
-- **When** intenta check-in
-- **Then** se rechaza / no disponible
-
-## Scenario coverage (exhaustive or explicit N/A)
-
-- [x] Happy path(s) — check-in en ventana → en curso
-- [x] Failure & error paths — fuera de ventana; ajena
-- [x] Edge & boundary values — −10 y +15
-- [x] Permissions & access — solo dueño
-- [x] Data rules & validation — RN-11
-- [ ] Empty/zero states — N/A — no hay listado vacío propio de check-in
+- **Then** `403` (otro estudiante o admin) o `401` (sin sesión); la reserva no cambia de estado
 
 ## Implementation spec — the builder's guide
 
 ### Where it fits, read first-hand
-- `N/A — greenfield: no existing code governs this story`
+- Base 3 (`b3-reservar-r1` `a06fd75`): `src/app.js`, `src/db.js`, `src/reservas.js`, `src/clock.js`, `src/pages.js`.
+- `src/clock.js`: `now()` es la única fuente de "ahora". No reimplementar el reloj ni tocar `/api/test/clock`.
+- No-show automático, liberación de franjas y bloqueo por 3 no-shows son de `03-us-noshow-y-bloqueo` (fuera de alcance aquí).
 
 ### Invariant (binding)
-Check-in solo del dueño y solo dentro de [inicio−10min, inicio+15min]. Éxito ⇒ estado “en curso”. Fuera de ventana falla cerrado con mensaje simple.
+Check-in solo del estudiante dueño, solo sobre una reserva en estado `activa` y solo dentro de `[inicio − 10 min, inicio + 15 min]` en `America/Montevideo` (bordes inclusivos al segundo). Éxito ⇒ `estado = "en_curso"`. Una reserva `en_curso` **sigue ocupando la sala** en `GET /api/disponibilidad`, sigue bloqueando solapamientos en `POST /api/reservas` (y trigger de SQLite) y sigue contando como activa para RN-6/RN-7 mientras `fin > now()`.
 
 ### Reference shapes
-- `N/A — greenfield`
 
-## Definition of done
+Contrato **propuesto** (en revisión por Joaquín Guerra) sobre la base 3 (`a06fd75`). Se apoya en los contratos de registro, filtrar salas, login y reservar sin romperlos.
 
-- [ ] All scenarios pass their evals · accessible (WCAG) · no placeholder content
-- [ ] **Someone who did not build it can be shown it working end to end**
-- [ ] RN-11 con reloj simulado
+**Endpoint**
+- `POST /api/reservas/:id/checkin` (sin cuerpo obligatorio)
 
-## Evals
+**Orden de chequeo y respuestas**
+1. Sin sesión → `401` `{ "error": "unauthenticated", "field": null, "message": "Iniciá sesión para continuar." }`
+2. Rol distinto de `estudiante` (admin) → `403` `{ "error": "forbidden", "field": null, "message": "Solo los estudiantes pueden hacer check-in." }`
+3. `:id` no es un entero positivo (`/^[1-9]\d*$/`) → `400` `{ "error": "bad_request", "field": "id", "message": "La reserva indicada no es válida." }`
+4. Reserva inexistente → `404` `{ "error": "reserva_not_found", "field": null, "message": "Esa reserva no existe." }`
+5. Reserva de otro estudiante → `403` `{ "error": "forbidden", "field": null, "message": "Solo podés hacer check-in en tus propias reservas." }`
+6. Estado `en_curso` → `409` `{ "error": "checkin_ya_realizado", "field": null, "message": "Ya hiciste check-in en esta reserva." }`
+7. Estado distinto de `activa` → `409` `{ "error": "reserva_no_activa", "field": null, "message": "Esta reserva no está activa." }`
+8. Ventana RN-11: sea `startMs` el instante de `(fecha, inicio)` en `-03:00` y `nowMs = now().getTime()`. Si `nowMs < startMs - 10*60*1000` o `nowMs > startMs + 15*60*1000` → `409` `{ "error": "fuera_de_ventana", "field": null, "message": "El check-in solo se puede hacer entre 10 minutos antes y 15 minutos después del inicio." }`
+9. Éxito → actualiza `estado = 'en_curso'` y devuelve `200` con exactamente:
+   `{ "id": <int>, "salaId": <int>, "fecha": "YYYY-MM-DD", "inicio": "HH:MM", "fin": "HH:MM", "estado": "en_curso" }`
 
-| Scenario | Eval | Pass condition |
-|----------|------|----------------|
-| Check-in a tiempo | integración | Estado en curso |
-| Borde +15 | integración | Aceptado (o documentar OQ-3) |
-| Demasiado pronto/tarde | integración | Rechazo + mensaje |
-| Ajena | integración | Rechazo |
+**Ocupación de reservas `en_curso`**
+- `GET /api/disponibilidad`, `POST /api/reservas` (RN-5, RN-6, RN-7) y el trigger `reservas_sin_superposicion` consideran ocupantes a las reservas con `estado IN ('activa', 'en_curso')`.
 
-## Notes / human gates
-
-Inclusividad exacta del borde +15 min → OQ-3 si hace falta confirmar.
+**Páginas**
+- Las páginas públicas (`/`, `/index.html`, `/login.html`) no cambian para usuarios sin sesión.
+- Opcionalmente puede agregarse UI en `/reservar.html` o `/checkin.html` (protegida por `pageGate()`: sin sesión redirige `302` a `/login.html`).
 
 ## Sources & traceability
 
 [^1]: prd: /sources/PRD_reservas_salas.md §4 CAP-6 RN-11
+[^2]: decision: 0004-checkin-borde-inclusivo
