@@ -19,8 +19,9 @@ capability: 03-capability-catalogo-salas
 related: ["03-us-admin-gestionar-salas", "03-us-filtrar-salas", "03-us-login-logout", "0008-login-sesion-y-admin-inicial"]
 tags: ["pilot"]
 runner: vitest
-exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-admin-gestionar-salas --file evals/admin-gestionar-salas.eval.test.js --base base-3"
+exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-admin-gestionar-salas --file evals/admin-gestionar-salas.eval.test.js --base base-3 --pin 92d4e9d3b81834b02af955321b958672ffba9fd4"
 essential: "true"
+approval: "Joaquín Guerra, Slack DM 2026-12-17 18:55 UYT — 8 pruebas (ADM-01..08; reactivar sala desactivada explícitamente fuera de alcance); pin 92d4e9d, base base-3-frozen 887cbca"
 ---
 
 # Admin gestiona salas — evals ejecutables

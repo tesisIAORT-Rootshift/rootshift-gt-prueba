@@ -19,8 +19,9 @@ capability: 03-capability-checkin-noshow
 related: ["03-us-checkin", "03-us-reservar-franja", "0004-checkin-borde-inclusivo", "0001-timezone-montevideo"]
 tags: ["pilot"]
 runner: vitest
-exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-checkin --file evals/checkin.eval.test.js --base base-3"
+exec: "node ../rootshift-gt-prueba/ground-truth/06-eval-suite/vitest/run-eval.mjs --eval 06-ev-checkin --file evals/checkin.eval.test.js --base base-3 --pin 92d4e9d3b81834b02af955321b958672ffba9fd4"
 essential: "true"
+approval: "Joaquín Guerra, Slack DM 2026-12-17 18:55 UYT — 10 pruebas (CHK-01..10, incluyendo CHK-09 RN-6 y CHK-10 RN-7 para en_curso); pin 92d4e9d, base base-3-frozen 887cbca"
 ---
 
 # Hacer check-in — evals ejecutables

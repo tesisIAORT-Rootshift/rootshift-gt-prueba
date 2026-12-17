@@ -10,8 +10,8 @@ Esta carpeta es la **fuente de verdad** de las evals ejecutables de 06-ev-regist
 | `evals/filtrar-salas.eval.test.js` | FIL-01 … FIL-07 (03-us-filtrar-salas) |
 | `evals/login-logout.eval.test.js` | LOG-01 … LOG-07 (03-us-login-logout) — en revisión (06-ev-login-logout) |
 | `evals/reservar-franja.eval.test.js` | RES-01 … RES-11 y RES-13 (03-us-reservar-franja) — aprobada (06-ev-reservar-franja, pin `654ddf6`, base `base-2-reservar-frozen` `bee2e53`) |
-| `evals/checkin.eval.test.js` | CHK-01 … CHK-08 (03-us-checkin) — en revisión (06-ev-checkin) |
-| `evals/admin-gestionar-salas.eval.test.js` | ADM-01 … ADM-08 (03-us-admin-gestionar-salas) — en revisión (06-ev-admin-gestionar-salas) |
+| `evals/checkin.eval.test.js` | CHK-01 … CHK-10 (03-us-checkin) — aprobada (06-ev-checkin, pin `92d4e9d`, base `base-3-frozen` `887cbca`) |
+| `evals/admin-gestionar-salas.eval.test.js` | ADM-01 … ADM-08 (03-us-admin-gestionar-salas) — aprobada (06-ev-admin-gestionar-salas, pin `92d4e9d`, base `base-3-frozen` `887cbca`) |
 | `evals/support/app-server.js` | levanta `node src/server.js` de la app (`EVAL_APP_ROOT`) en un puerto libre con una base SQLite nueva; `startApp({ env })` suma variables de entorno (login: `ADMIN_EMAIL` / `ADMIN_PASSWORD`) |
 | `vitest.config.mjs` | config fija de vitest para las evals (no se usa la de la app) |
 | `run-eval.mjs` | el runner: evals intocables + copia fija + reporte JSON por corrida |
@@ -120,8 +120,8 @@ Columnas: `app_branch` = rama congelada de rootshift-app-prueba; `app_commit` = 
 | 03-us-filtrar-salas | 06-ev-filtrar-salas=filtrar-salas | pilot-base-frozen | 7715221b1fec07ade068c8b3f099a2e6ac3789b3 | pilot-base | ff4a058164b238c293048987293a08a051d9c3cf | pilot-evals-v2-frozen | 2ef8e1494bc2fd9fd7febbce233f491f5ed1a8ef |
 | 03-us-login-logout | 06-ev-login-logout=login-logout, 06-ev-registro=registro, 06-ev-filtrar-salas=filtrar-salas | base-1-login-frozen | 2e09ed1cbad6d2df3d9cc3668d927f5f012e773b | base-1-login | 07542634206cab7c1a802ff01c581aaae95b1657 | pilot-evals-login-frozen | =tabla |
 | 03-us-reservar-franja | 06-ev-reservar-franja=reservar-franja, 06-ev-login-logout=login-logout, 06-ev-registro=registro, 06-ev-filtrar-salas=filtrar-salas | base-2-reservar-frozen | bee2e5303ea5905849db51d05873d8020eae0dff | base-2-reservar | 654ddf6d30cce1271884d99264ffb8dbfd5ce585 | pilot-evals-reservar-frozen | =tabla |
-| 03-us-checkin | por definir | por definir | por definir | por definir | por definir | por definir | por definir |
-| 03-us-admin-gestionar-salas | por definir | por definir | por definir | por definir | por definir | por definir | por definir |
+| 03-us-checkin | 06-ev-checkin=checkin, 06-ev-reservar-franja=reservar-franja, 06-ev-login-logout=login-logout, 06-ev-registro=registro, 06-ev-filtrar-salas=filtrar-salas | base-3-frozen | 887cbca9e45e5c9246a47a196720edc9588a3309 | base-3 | 92d4e9d3b81834b02af955321b958672ffba9fd4 | pilot-evals-base3-frozen | =tabla |
+| 03-us-admin-gestionar-salas | 06-ev-admin-gestionar-salas=admin-gestionar-salas, 06-ev-reservar-franja=reservar-franja, 06-ev-login-logout=login-logout, 06-ev-registro=registro, 06-ev-filtrar-salas=filtrar-salas | base-3-frozen | 887cbca9e45e5c9246a47a196720edc9588a3309 | base-3 | 92d4e9d3b81834b02af955321b958672ffba9fd4 | pilot-evals-base3-frozen | =tabla |
 | 03-us-agenda-y-cancelacion-admin | por definir | por definir | por definir | por definir | por definir | por definir | por definir |
 <!-- harness:stories:end -->
 
