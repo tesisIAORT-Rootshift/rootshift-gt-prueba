@@ -4,7 +4,7 @@ title: "RESERVA-1 · Reservar una franja"
 part: "03-capability-specs"
 type: user-story
 owner: "Joaquín Guerra"
-status: in-review
+status: approved
 delivery_status: backlog
 confidence: medium
 sources:
@@ -13,9 +13,11 @@ sources:
   - "slack: Joaquín Guerra DM 2026-12-07 — base 2 = rep elegida de la tanda de login + commit A (evals/) + commit B (reloj)"
   - "slack: Joaquín Guerra DM 2026-12-08 13:37 CET — armá el contrato de reservar sobre la base 2 teórica, con el reloj como dado"
   - "slack: Joaquín Guerra DM 2026-12-08 14:21 CET — respuestas a las 7 preguntas (contrato cerrado) y cambios a la eval: RES-06 con los dos lados de cada borde, RES-12 afuera, RES-13 zona horaria"
-updated: 2026-12-08
-last_validated: "pending"
-validated_by: "pending"
+  - "slack: Joaquín Guerra DM 2026-12-18 19:23 UYT (https://tesisiaort-rootstrap.slack.com/archives/D0CCV7MCM4P/p1797632628531489) — aprobación de Joaquín Guerra por DM, 2026-12-18, con el contrato cerrado el 2026-12-08 sin cambios de contenido"
+updated: 2026-12-18
+approved_on: "2026-12-18T19:23-03:00"
+last_validated: "2026-12-18"
+validated_by: "Joaquín Guerra"
 applies_to: ["reservas-salas"]
 capability: 03-capability-reservar-sala
 depends_on: ["03-us-login-logout", "03-us-filtrar-salas"]
@@ -190,7 +192,7 @@ Ninguna reserva se confirma si viola RN-1…RN-8. Una confirmada ocupa la franja
 
 ### Reference shapes
 
-Contrato **propuesto** (binding una vez aprobado por Joaquín Guerra) sobre la base 2 teórica. Se apoya en los contratos de
+Contrato **aprobado** (binding una vez aprobado por Joaquín Guerra) sobre la base 2 teórica. Se apoya en los contratos de
 03-us-registro, 03-us-filtrar-salas y 03-us-login-logout sin cambiarlos.
 
 **Reloj (dado por la base 2, commit B — esta story no lo implementa)**
