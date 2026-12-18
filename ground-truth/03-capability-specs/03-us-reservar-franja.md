@@ -4,8 +4,8 @@ title: "RESERVA-1 · Reservar una franja"
 part: "03-capability-specs"
 type: user-story
 owner: "Joaquín Guerra"
-status: in-review
-delivery_status: backlog
+status: draft
+delivery_status: merged
 confidence: medium
 sources:
   - "prd: /sources/PRD_reservas_salas.md (noviembre 2026) — §4 CAP-3 RN-1…RN-8 · §6 (reloj simulado para RN-4)"

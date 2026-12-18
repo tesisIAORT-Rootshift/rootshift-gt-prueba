@@ -40,6 +40,47 @@ tags: ["pilot"]
 - Sesión de Administrador (`ADMIN_EMAIL` / `ADMIN_PASSWORD`, decisión 0008).
 - Reloj en `America/Montevideo` (`-03:00`) leído vía `src/clock.js` `now()`.
 
+## Acceptance criteria — scenarios (Given / When / Then)
+
+**Scenario: Crear sala válida**
+- **Given** un nombre libre, capacidad entre 2 y 12, y un equipamiento válido
+- **When** el admin crea la sala
+- **Then** la sala queda activa y visible para estudiantes
+
+**Scenario: Nombre duplicado**
+- **Given** ya existe una sala llamada “Sala A”
+- **When** el admin intenta crear otra “Sala A”
+- **Then** da error por nombre repetido
+
+**Scenario: Capacidad fuera de rango**
+- **Given** capacidad 1 o 13
+- **When** el admin intenta crear o editar
+- **Then** da error porque la capacidad debe estar entre 2 y 12
+
+**Scenario: Desactivar con reservas futuras**
+- **Given** una sala con N reservas futuras
+- **When** el admin intenta desactivarla
+- **Then** se bloquea y el mensaje dice cuántas reservas futuras tiene
+
+**Scenario: Desactivar sin reservas futuras**
+- **Given** una sala sin reservas futuras
+- **When** el admin la desactiva
+- **Then** deja de aparecer a estudiantes y no acepta reservas nuevas
+
+**Scenario: Estudiante no gestiona**
+- **Given** un Estudiante autenticado
+- **When** intenta abrir la gestión de salas
+- **Then** no puede verla
+
+## Scenario coverage (exhaustive or explicit N/A)
+
+- [x] Happy path(s) — crear válida; desactivar sin futuras
+- [x] Failure & error paths — nombre duplicado; capacidad inválida; desactivar con futuras
+- [x] Edge & boundary values — capacidad 2 y 12 ok; 1 y 13 no
+- [x] Permissions & access — solo admin
+- [x] Data rules & validation — nombre único; equipamiento en el conjunto permitido
+- [ ] Empty/zero states — N/A — el listado vacío de salas no es un flujo de esta story (datos iniciales traen 6)
+
 ## Implementation spec — the builder's guide
 
 ### Where it fits, read first-hand
