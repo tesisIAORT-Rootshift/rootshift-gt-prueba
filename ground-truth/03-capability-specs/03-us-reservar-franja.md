@@ -192,7 +192,7 @@ Ninguna reserva se confirma si viola RN-1…RN-8. Una confirmada ocupa la franja
 
 ### Reference shapes
 
-Contrato **aprobado** (binding una vez aprobado por Joaquín Guerra) sobre la base 2 teórica. Se apoya en los contratos de
+Contrato **aprobado** por Joaquín Guerra sobre la base 2 (`base-2-reservar-frozen`). Se apoya en los contratos de
 03-us-registro, 03-us-filtrar-salas y 03-us-login-logout sin cambiarlos.
 
 **Reloj (dado por la base 2, commit B — esta story no lo implementa)**
